@@ -143,12 +143,12 @@ MAX_LINES_PER_CHANNEL = 3        # 每个频道最多保留几条最快备用线
 MIN_VALID_CHANNELS = 3           # 至少测通多少个频道才覆盖线上 live.m3u
 
 # 聚合 JSON 拆解与点播扩充上限（先按精确 URL 去重测速，再按主域名+归一化站名去重择优）
-MAX_MULTI_REPO_CHILDREN = 3      # 遇到多仓 JSON（含 urls）时最多展开几个子仓
-MAX_TOTAL_VOD_CANDIDATES = 60    # 提高候选上限，让更多独立常规电影/长剧站参与检测
+MAX_MULTI_REPO_CHILDREN = 5      # 遇到多仓 JSON（含 urls）时最多展开几个子仓
+MAX_TOTAL_VOD_CANDIDATES = 90    # 提高候选上限，让更多独立常规电影/长剧站参与检测
 MAX_VOD_VIDEO_TRIES = 3          # 每个采集站最多抽测几部影片（防单个过期误判）
-MAX_VERIFIED_VOD_SITES = 12      # 最多保留几个“海外实测可用”独立站点
-MAX_DOMESTIC_FALLBACK_SITES = 8  # 最多补充几个“接口正常+分类合规、但海外媒体受阻”的国内备选站
-MAX_VOD_SITES = 18               # 写入 tv.json 的总站点上限（兼顾片量与搜索速度）
+MAX_VERIFIED_VOD_SITES = 16      # 最多保留几个“海外实测可用”独立站点
+MAX_DOMESTIC_FALLBACK_SITES = 10  # 最多补充几个“接口正常+分类合规、但海外媒体受阻”的国内备选站
+MAX_VOD_SITES = 24               # 写入 tv.json 的总站点上限（兼顾片量与搜索速度）
 MIN_VALID_VOD_SITES = 1          # 至少有几个可用/备选站点才覆盖 tv.json 中的 sites
 
 # 直播直链兜底阈值（非 m3u8 的 flv/mp4/ts 直链）

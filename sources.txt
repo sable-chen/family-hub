@@ -1,4 +1,4 @@
-# 混合源清单（已按“点播归图一 tvbox.clbug.com、CCTV/直播归图二 iptv.clbug.com”拆分整理）
+# 混合源清单（已按“点播归图一 tvbox.clbug.com、CCTV/直播归图二 iptv.clbug.com”拆分整理，候补已放开）
 # 每行格式：名称|网址（可加 [置顶]；以 # 开头的行不生效）
 # 自动更新脚本会：自动识别类型 → 拆出直播与无JAR点播 → 过滤盗版弹窗与成人/伦理站 → 去重测速优选
 
@@ -13,13 +13,13 @@
 聚合-tvyuan简洁版|https://raw.githubusercontent.com/25175/tvyuan/master/tvbox.json
 聚合-Lightconer单仓|https://raw.githubusercontent.com/Lightconer/tvbox-ysc-config/main/output/单仓聚合.json
 
-# 2) 从 tvbox.clbug.com/user.php 精选出的偏常规/可测候补（按需解开行首 # 启用）
-# clbug-饭太硬|https://qist.wyfc.qzz.io/fty.json
-# clbug-潇洒|https://qist.wyfc.qzz.io/xiaosa/api.json
-# clbug-王二小|https://9280.kstore.vip/newwex.json
-# clbug-摸鱼儿|https://6800.kstore.vip/fish.json
-# clbug-宝盒VIP|https://raw.githubusercontent.com/guot55/YGBH/main/vip2.json
-# clbug-极速CMS|https://jszyapi.com/api.php/provide/vod/at/json
+# 2) 从 tvbox.clbug.com/user.php 精选出的候补（已放开，由脚本自动过滤 JAR / 成人 / 失效）
+clbug-饭太硬|https://qist.wyfc.qzz.io/fty.json
+clbug-潇洒|https://qist.wyfc.qzz.io/xiaosa/api.json
+clbug-王二小|https://9280.kstore.vip/newwex.json
+clbug-摸鱼儿|https://6800.kstore.vip/fish.json
+clbug-宝盒VIP|https://raw.githubusercontent.com/guot55/YGBH/main/vip2.json
+clbug-极速CMS|https://jszyapi.com/api.php/provide/vod/at/json
 
 # 3) 已明确带 18+ / 成人 / 引流风险的条目不列入默认启用清单（如 18.json、18+2023.txt、rose/18/xgg.json、# 公众号）
 
