@@ -1,13 +1,14 @@
 # 混合源清单：直播列表(.m3u/.txt)、TVBox聚合配置(.json)、点播接口都能直接往这里贴
 # 每行格式：名称|网址（也可加 [置顶] 固定排在最前；以 # 开头的行不生效）
-# 自动更新脚本会：自动识别类型 → 拆出直播与无JAR点播 → 过滤盗版弹窗与成人/伦理站 → 真分片测速优选
+# 自动更新脚本会：自动识别类型 → 拆出直播与无JAR点播 → 过滤盗版弹窗与成人/伦理站 → 按主域名/站名去重择优 → 真分片测速
 
 # ===== 直播源（公开聚合，已自动过滤 264788.xyz 等黑名单）=====
 直播-IPTV4|https://live.zbds.top/tv/iptv4.m3u
+# 此前海外实测 0/80 通过，先注释停用以加快更新速度
 # 直播-myIPTV|https://gh-proxy.org/raw.githubusercontent.com/suxuang/myIPTV/main/ipv4.m3u
 直播-IPTV2026精简版|https://raw.githubusercontent.com/jiandantv/IPTV2026/main/live_lite.m3u
 
-# ===== 点播聚合配置（自动拆解出无JAR采集站并过滤成人/伦理分类）=====
+# ===== 点播聚合配置（自动拆解出无JAR采集站，已去重扩充并保留成人/盗版黑名单）=====
 聚合-tvyuan简洁版|https://raw.githubusercontent.com/25175/tvyuan/master/tvbox.json
 聚合-Lightconer单仓|https://raw.githubusercontent.com/Lightconer/tvbox-ysc-config/main/output/单仓聚合.json
 
