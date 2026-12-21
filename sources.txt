@@ -1,0 +1,11 @@
+# 每行格式：名称|网址  或  [置顶]名称|网址（支持 .m3u 和 .txt）
+# 开头带 # 的行不会启用，删掉行首 # 即可生效
+
+# 下面两项为社区公开汇总源示例（脚本会自动过滤 264788.xyz 等黑名单域名）
+# 社区源A|https://gh-proxy.org/raw.githubusercontent.com/suxuang/myIPTV/main/ipv4.m3u
+# 社区源B|https://live.zbds.top/tv/iptv4.m3u
+
+# 自己搜集到稳定源后按下面格式往下加（最稳的可以在前面加 [置顶]）：
+# [置顶]常用源|https://这里填你测过最稳的直播源网址
+# 备用源3|https://这里填第3个直播源网址
+# 备用源4|https://这里填第4个直播源网址
