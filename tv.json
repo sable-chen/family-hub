@@ -3,7 +3,21 @@
   "wallpaper": "",
   "lives": [
     {
-      "name": "家庭直播（央视/卫视）",
+      "name": "家庭直播（主线-自动更新）",
+      "type": 0,
+      "url": "https://live.zbds.top/tv/iptv4.m3u",
+      "playerType": 1,
+      "epg": "http://epg.51zmt.top:8000/api/diyp/?ch={name}&date={date}"
+    },
+    {
+      "name": "家庭直播（备用加速线）",
+      "type": 0,
+      "url": "https://gh-proxy.com/raw.githubusercontent.com/vbskycn/iptv/refs/heads/master/tv/iptv4.m3u",
+      "playerType": 1,
+      "epg": "http://epg.51zmt.top:8000/api/diyp/?ch={name}&date={date}"
+    },
+    {
+      "name": "我的手动备用源",
       "type": 0,
       "url": "https://sable-chen.github.io/family-hub/live.m3u",
       "playerType": 1,
@@ -13,7 +27,7 @@
   "sites": [
     {
       "key": "movie_sample",
-      "name": "电影片库（请替换为有效苹果CMS接口）",
+      "name": "电影片库（需替换为有效点播接口）",
       "type": 1,
       "api": "https://example.com/api.php/provide/vod/",
       "searchable": 1,
@@ -22,7 +36,7 @@
     },
     {
       "key": "short_drama_sample",
-      "name": "短剧专区（请替换为有效苹果CMS接口）",
+      "name": "短剧专区（需替换为有效点播接口）",
       "type": 1,
       "api": "https://example.com/api.php/provide/vod/",
       "searchable": 1,
