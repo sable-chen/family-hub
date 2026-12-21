@@ -41,7 +41,7 @@ MAX_TEST_PER_SOURCE = 100        # 每个直播源最多抽测频道数（优先
 MAX_LINES_PER_CHANNEL = 3        # 每个频道最多保留几条最快备用线路
 MIN_VALID_CHANNELS = 3           # 至少测通多少个频道才覆盖线上 live.m3u
 
-# 点播测速参数（参考 25175/tvyuan：简洁无 JAR、真分片测速、多试视频、置顶优先）
+# 点播测速参数（简洁无 JAR、真分片测速、多试视频、置顶优先）
 MAX_VOD_VIDEO_TRIES = 3          # 每个采集站最多抽测几部影片（防单个过期视频误判）
 MAX_VOD_SITES = 10               # tv.json 最多保留几个最快的无 JAR 点播站
 MIN_VALID_VOD_SITES = 1          # 至少测通几个点播站才覆盖 tv.json 中的 sites
@@ -674,4 +674,169 @@ def render_reports(live_stats, vod_stats, live_note, vod_note, updated_at):
     <p><b>点播：</b>{html.escape(vod_note)}</p>
     <p class="tip">
       电视固定总入口：<code>{html.escape(TV_JSON_PAGES_URL)}</code><br>
-      优选直播输出：<code>{html.escape(LIVE_PAGES_URL)}
+      优选直播输出：<code>{html.escape(LIVE_PAGES_URL)}</code>
+    </p>
+  </div>
+  <div class="card">
+    <h3>一、直播源真实分片测速</h3>
+    <table>
+      <tr><th>来源名称</th><th>状态</th><th>解析</th><th>抽测</th><th>测通</th><th>平均速度</th><th>平均延迟</th></tr>
+      {"".join(live_rows_html)}
+    </table>
+  </div>
+  <div class="card">
+    <h3>二、点播采集站真分片测速（无 JAR 简洁版，最多保留前 {MAX_VOD_SITES} 个）</h3>
+    <table>
+      <tr><th>站点名称</th><th>状态</th><th>实测速度</th><th>延迟</th><th>抽测影片数</th></tr>
+      {"".join(vod_rows_html)}
+    </table>
+    <p class="tip">提示：检测运行在海外服务器，部分国内宽带专用或屏蔽海外 IP 的站点在此可能显示未通过，实播以家里电视网络为准。</p>
+  </div>
+</body>
+</html>
+"""
+    return md, page_html
+
+
+def main():
+    copy_static_files()
+    tz_cst = datetime.timezone(datetime.timedelta(hours=8))
+    updated_at = datetime.datetime.now(tz_cst).strftime("%Y-%m-%d %H:%M 北京时间")
+
+    # 1. 直播源检测
+    live_sources = load_source_list(SOURCES_FILE, prefix="直播源", skip_urls=[LIVE_PAGES_URL])
+    live_stats = []
+    all_live_passed = []
+
+    for src in live_sources:
+        st = {
+            "name": src["name"],
+            "pinned": src["pinned"],
+            "ok": False,
+            "error": "",
+            "parsed": 0,
+            "tested": 0,
+            "passed": 0,
+            "avg_kbps": 0.0,
+            "avg_ms": 0,
+        }
+        try:
+            _, text = fetch_text(src["url"], timeout=FETCH_TIMEOUT)
+            parsed = parse_playlist(text, src["name"], src["pinned"])
+            st["ok"] = True
+            st["parsed"] = len(parsed)
+
+            parsed.sort(key=channel_sample_priority)
+            candidates = parsed[:MAX_TEST_PER_SOURCE]
+            st["tested"] = len(candidates)
+
+            passed = []
+            if candidates:
+                with concurrent.futures.ThreadPoolExecutor(max_workers=MAX_WORKERS) as ex:
+                    for res in ex.map(test_live_item, candidates):
+                        if res is not None:
+                            passed.append(res)
+            st["passed"] = len(passed)
+            if passed:
+                st["avg_kbps"] = round(sum(x["speed_kbps"] for x in passed) / len(passed), 1)
+                st["avg_ms"] = int(sum(x["latency_ms"] for x in passed) / len(passed))
+                all_live_passed.extend(passed)
+        except Exception as exc:
+            st["error"] = type(exc).__name__
+        live_stats.append(st)
+
+    grouped = {}
+    unique_names = set()
+    for item in all_live_passed:
+        grp = item["group"]
+        ch = item["name"]
+        grouped.setdefault(grp, {}).setdefault(ch, [])
+        if not any(x["url"] == item["url"] for x in grouped[grp][ch]):
+            grouped[grp][ch].append(item)
+            unique_names.add(ch)
+
+    if len(unique_names) < MIN_VALID_CHANNELS:
+        fallback_copy_live()
+        if not live_sources:
+            live_note = "sources.txt 暂未启用候选源，已保留现有 live.m3u。"
+        else:
+            live_note = f"本轮有效频道不足 {MIN_VALID_CHANNELS} 个（实测 {len(unique_names)} 个），已保留现有 live.m3u，未清空电视。"
+    else:
+        m3u_content = build_m3u(grouped)
+        with open(os.path.join(DIST_DIR, "live.m3u"), "w", encoding="utf-8") as f:
+            f.write(m3u_content)
+        total_lines = m3u_content.count("#EXTINF:")
+        live_note = f"已更新 live.m3u：保留 {len(unique_names)} 个频道、{total_lines} 条最快可用线路（每个台最多 {MAX_LINES_PER_CHANNEL} 条）。"
+
+    # 2. 点播采集站检测（简洁无 JAR 版，写入 tv.json）
+    vod_sources = load_source_list(VOD_SOURCES_FILE, prefix="点播站")
+    vod_stats = []
+    if vod_sources:
+        with concurrent.futures.ThreadPoolExecutor(max_workers=min(6, len(vod_sources))) as ex:
+            vod_stats = list(ex.map(test_vod_source, vod_sources))
+
+    vod_passed = [v for v in vod_stats if v["ok"]]
+    vod_passed.sort(key=lambda x: (0 if x["pinned"] else 1, -x["speed_kbps"], x["latency_ms"]))
+    selected_vod = vod_passed[:MAX_VOD_SITES]
+
+    tv_data = load_base_tv_json()
+    if len(selected_vod) >= MIN_VALID_VOD_SITES:
+        new_sites = []
+        used_keys = set()
+        for idx, v in enumerate(selected_vod, 1):
+            base_key = make_site_key(v["name"], v["api"])
+            key = base_key
+            if key in used_keys:
+                key = f"{base_key}_{idx}"
+            used_keys.add(key)
+            new_sites.append({
+                "key": key,
+                "name": v["name"],
+                "type": 1,
+                "api": v["api"],
+                "searchable": 1,
+                "quickSearch": 1,
+                "filterable": 1,
+            })
+        tv_data["sites"] = new_sites
+        tv_data["spider"] = ""
+        vod_note = f"已按真分片速度更新 tv.json：保留 {len(new_sites)} 个最快可用点播站（置顶优先，无 JAR）。"
+    else:
+        if not vod_sources:
+            vod_note = "vod_sources.txt 暂未启用候选接口，已保留现有 tv.json 中的站点配置。"
+        else:
+            vod_note = "本轮没有测通的点播接口（常见原因：海外检测 IP 被站点拦截），已保留现有 tv.json 中的站点配置。"
+
+    existing_lives = tv_data.get("lives") or []
+    other_lives = [lv for lv in existing_lives if lv.get("url") != LIVE_PAGES_URL]
+    first_epg = (
+        (existing_lives[0].get("epg") if existing_lives else "")
+        or "http://epg.51zmt.top:8000/api/diyp/?ch={name}&date={date}"
+    )
+    primary_live = {
+        "name": "家庭直播（自动优选）",
+        "type": 0,
+        "url": LIVE_PAGES_URL,
+        "playerType": 1,
+        "epg": first_epg,
+    }
+    tv_data["lives"] = [primary_live] + other_lives[:2]
+
+    with open(os.path.join(DIST_DIR, "tv.json"), "w", encoding="utf-8") as f:
+        json.dump(tv_data, f, ensure_ascii=False, indent=2)
+        f.write("\n")
+
+    md, page_html = render_reports(live_stats, vod_stats, live_note, vod_note, updated_at)
+    with open(os.path.join(DIST_DIR, "index.html"), "w", encoding="utf-8") as f:
+        f.write(page_html)
+
+    summary_file = os.environ.get("GITHUB_STEP_SUMMARY")
+    if summary_file:
+        with open(summary_file, "a", encoding="utf-8") as f:
+            f.write(md)
+
+    print(md)
+
+
+if __name__ == "__main__":
+    main()
