@@ -1,19 +1,195 @@
 #EXTM3U
-#EXTINF:-1 group-title="央视/国际",CCTV-13 新闻
+#EXTINF:-1 group-title="央视",CCTV4K超高清
+http://192.151.150.154/live/cctv4k.m3u8
+#EXTINF:-1 group-title="央视",CCTV8K超高清
+http://192.151.150.154/live/cctv8k.m3u8
+#EXTINF:-1 group-title="央视",CCTV兵器科技
+http://192.151.150.154/live/gfjs.m3u8
+#EXTINF:-1 group-title="央视",CCTV卫生健康
+http://192.151.150.154/live/wsjk.m3u8
+#EXTINF:-1 group-title="央视",CCTV女性时尚
+http://192.151.150.154/live/nxss.m3u8
+#EXTINF:-1 group-title="央视频道",CCTV1
+http://cdn5.163189.xyz/163189/cctv1
+#EXTINF:-1 group-title="央视频道",CCTV1
+http://173.208.212.130:8181/720p/cctv1.m3u8
+#EXTINF:-1 group-title="央视频道",CCTV1
+http://173.208.234.146/live/cctv1.m3u8
+#EXTINF:-1 group-title="央视频道",CCTV2
+http://cdn5.163189.xyz/163189/cctv2
+#EXTINF:-1 group-title="央视频道",CCTV2
+http://204.12.221.218:8181/3m1080p/cctv2.m3u8
+#EXTINF:-1 group-title="央视频道",CCTV2
+http://173.208.212.130:8181/720p/cctv2.m3u8
+#EXTINF:-1 group-title="央视频道",CCTV3
+http://173.208.212.130:8181/720p/cctv3.m3u8
+#EXTINF:-1 group-title="央视频道",CCTV3
+http://69.30.245.50/live/cctv3.m3u8
+#EXTINF:-1 group-title="央视频道",CCTV3
+http://63.141.230.178:82/gslb/zbdq5.m3u8?id=cctv3hd
+#EXTINF:-1 group-title="央视频道",CCTV4
+http://173.208.212.130:8181/720p/cctv4.m3u8
+#EXTINF:-1 group-title="央视频道",CCTV4亚洲
+http://173.208.212.130:8181/720p/cctv4.m3u8
+#EXTINF:-1 group-title="央视频道",CCTV6
+http://173.208.212.130:8181/720p/cctv6.m3u8
+#EXTINF:-1 group-title="央视频道",CCTV7
+http://173.208.212.130:8181/720p/cctv7.m3u8
+#EXTINF:-1 group-title="央视频道",CCTV8
+http://173.208.212.130:8181/720p/cctv8.m3u8
+#EXTINF:-1 group-title="央视频道",CCTV10
+http://173.208.212.130:8181/720p/cctv10.m3u8
+#EXTINF:-1 group-title="央视频道",CCTV11
+http://173.208.212.130:8181/720p/cctv11.m3u8
+#EXTINF:-1 group-title="央视频道",CCTV13
 http://ali-m-l.cztv.com/channels/lantian/channel21/1080p.m3u8
-#EXTINF:-1 group-title="央视/国际",CGTN
-http://english-livetx.cgtn.com/hls/yypdyyctzb_hd.m3u8
-#EXTINF:-1 group-title="卫视频道",浙江卫视
-https://ali-m-l.cztv.com/channels/lantian/channel001/1080p.m3u8
-#EXTINF:-1 group-title="卫视频道",东方卫视
-http://bp-resource-dfl.bestv.cn/155/3/video.m3u8
+#EXTINF:-1 group-title="央视频道",CCTV14
+http://173.208.212.130:8181/720p/cctv14.m3u8
+#EXTINF:-1 group-title="央视频道",CCTV15
+http://173.208.212.130:8181/720p/cctv15.m3u8
+#EXTINF:-1 group-title="央视频道",CCTV16
+http://173.208.212.130:8181/720p/cctv16.m3u8
+#EXTINF:-1 group-title="央视频道",CCTV17
+http://173.208.212.130:8181/720p/cctv17.m3u8
+#EXTINF:-1 group-title="央视频道",CCTV世界地理
+http://173.208.212.130:8181/720p/sjdl.m3u8
+#EXTINF:-1 group-title="央视频道",CCTV卫生健康
+http://173.208.212.130:8181/720p/wsjk.m3u8
+#EXTINF:-1 group-title="央视频道",CCTV央视台球
+http://173.208.212.130:8181/720p/ystq.m3u8
+#EXTINF:-1 group-title="央视频道",CCTV央视文化精品
+http://173.208.212.130:8181/720p/ysjp.m3u8
+#EXTINF:-1 group-title="央视频道",CCTV女性时尚
+http://173.208.212.130:8181/720p/nxss.m3u8
+#EXTINF:-1 group-title="央视频道",CCTV怀旧剧场
+http://173.208.212.130:8181/720p/hjjc.m3u8
+#EXTINF:-1 group-title="央视频道",CCTV第一剧场
+http://173.208.212.130:8181/720p/dyjc.m3u8
+#EXTINF:-1 group-title="央视频道",CCTV风云剧场
+http://173.208.212.130:8181/720p/fyjc.m3u8
+#EXTINF:-1 group-title="央视频道",CCTV风云足球
+http://173.208.212.130:8181/720p/fyzq.m3u8
+#EXTINF:-1 group-title="央视频道",CCTV风云音乐
+http://173.208.212.130:8181/720p/fyyy.m3u8
+#EXTINF:-1 group-title="央视频道",CGTN
+https://0472.org/hls/cgtn.m3u8
+#EXTINF:-1 group-title="央视频道",CGTN法语
+http://espanol-liveali.cgtn.com/hls/LSveOGBaBw41Ea7ukkVAUdKQ220802LSTexu6xAuFH8VZNBLE1ZNEa220802cd.m3u8
+#EXTINF:-1 group-title="央视频道",CGTN西语
+https://0472.org/hls/cgtnx.m3u8
+#EXTINF:-1 group-title="央视频道",CGTN阿语
+https://0472.org/hls/cgtna.m3u8
 #EXTINF:-1 group-title="卫视频道",东南卫视
 http://live.zohi.tv/video/s10001-fztv-3/index.m3u8
-#EXTINF:-1 group-title="卫视频道",黑龙江卫视
-https://idclive.hljtv.com:4430/live/hljws_own.m3u8
+#EXTINF:-1 group-title="卫视频道",东方卫视
+http://173.208.212.130:8181/720p/dfws.m3u8
+#EXTINF:-1 group-title="卫视频道",人间卫视
+https://5ddce30eb4b55.streamlock.net/bltvhd/bltv1/chunklist_w511254805.m3u8
 #EXTINF:-1 group-title="卫视频道",内蒙古卫视
 http://play1-qk.nmtv.cn/live/1769652018126032.m3u8
-#EXTINF:-1 group-title="影视频道",浙江教科影视
+#EXTINF:-1 group-title="卫视频道",北京卫视
+http://173.208.212.130:8181/720p/bjws.m3u8
+#EXTINF:-1 group-title="卫视频道",吉林卫视
+http://221.7.175.154:8445/tsfile/live/1014_1.m3u8?key=txiptv&playlive=1&authid=0
+#EXTINF:-1 group-title="卫视频道",天津卫视
+http://173.208.212.130:8181/720p/tjws.m3u8
+#EXTINF:-1 group-title="卫视频道",安徽卫视
+http://173.208.212.130:8181/720p/ahws.m3u8
+#EXTINF:-1 group-title="卫视频道",山东卫视
+http://173.208.212.130:8181/720p/sdws.m3u8
+#EXTINF:-1 group-title="卫视频道",山西卫视
+http://119.39.9.8:9901/tsfile/live/0118_1.m3u8
+#EXTINF:-1 group-title="卫视频道",广东卫视
+https://txmov2.a.kwimgs.com/upic/2023/01/26/09/BMjAyMzAxMjYwOTE3NDVfNzM5MzQzNzIyXzk0NjI1OTUwNTA3XzBfMw==_b_B81ddda927d33445d544befd008e60109.mp4
+#EXTINF:-1 group-title="卫视频道",广东卫视
+http://173.208.212.130:8181/720p/gdws.m3u8
+#EXTINF:-1 group-title="卫视频道",延边卫视
+http://l.cztvcloud.com/channels/lantian/SXxinchang2/720p.m3u8#
+#EXTINF:-1 group-title="卫视频道",江苏卫视
+http://173.208.212.130:8181/720p/jsws.m3u8
+#EXTINF:-1 group-title="卫视频道",浙江卫视
+https://ali-m-l.cztv.com/channels/lantian/channel001/1080p.m3u8
+#EXTINF:-1 group-title="卫视频道",湖南卫视
+http://hlsal-ldvt.qing.mgtv.com/nn_live/nn_x64/Y2RuZXhfaWQ9YWxfaGxzX2xkdnQmZT02OTE0NjA0JnY9MSZpZD1ITldTWkdTVCZzPTcwN2RiYTc2YzJjNmJmMTQ4MmUyZGYzOWU2NWM3YWFi/HNWSZGST.m3u8
+#EXTINF:-1 group-title="卫视频道",苏州4K
+https://tylive.kan0512.com/norecord/csztv4k_4k.m3u8
+#EXTINF:-1 group-title="卫视频道",西藏卫视
+http://112.27.5.218:9901/tsfile/live/0111_1.m3u8?key=txiptv&playlive=1&authid=0
+#EXTINF:-1 group-title="电影频道",倚天屠龙记
+https://live.metshop.top/huya/23734246
+#EXTINF:-1 group-title="电影频道",刑事侦缉档案
+https://live.metshop.top/huya/29465856
+#EXTINF:-1 group-title="电影频道",刘德华电影
+https://live.metshop.top/huya/11342424
+#EXTINF:-1 group-title="电影频道",创世纪
+https://live.metshop.top/huya/29465852
+#EXTINF:-1 group-title="电影频道",功夫电影
+https://live.metshop.top/huya/11352941
+#EXTINF:-1 group-title="电影频道",南宁影视娱乐
+http://hls.nntv.cn/nnlive/YSYL_244.m3u8
+#EXTINF:-1 group-title="电影频道",古天乐电影
+https://live.metshop.top/huya/29982675
+#EXTINF:-1 group-title="电影频道",大唐双龙传
+https://live.metshop.top/huya/29465850
+#EXTINF:-1 group-title="电影频道",大时代
+https://live.metshop.top/huya/23865161
+#EXTINF:-1 group-title="电影频道",天龙八部
+https://live.metshop.top/yy/1351814644
+#EXTINF:-1 group-title="电影频道",妙手仁心
+https://live.metshop.top/huya/29465853
+#EXTINF:-1 group-title="电影频道",宇宙科幻合集
+https://live.metshop.top/huya/11342428
+#EXTINF:-1 group-title="电影频道",寻秦记
+https://live.metshop.top/huya/30080146
+#EXTINF:-1 group-title="电影频道",封神榜
+https://live.metshop.top/huya/29465849
+#EXTINF:-1 group-title="电影频道",射雕英雄传
+https://live.metshop.top/huya/23824164
+#EXTINF:-1 group-title="电影频道",强森电影
+https://live.metshop.top/huya/21059581
+#EXTINF:-1 group-title="电影频道",成龙电影
+https://live.metshop.top/huya/11342386
+#EXTINF:-1 group-title="电影频道",战争电影
+https://live.metshop.top/huya/21059574
+#EXTINF:-1 group-title="电影频道",扫黄先锋
+https://live.metshop.top/huya/29465855
+#EXTINF:-1 group-title="电影频道",无心法师
+https://live.metshop.top/huya/30080233
+#EXTINF:-1 group-title="电影频道",末日电影合集
+https://live.metshop.top/yy/1354889019
+#EXTINF:-1 group-title="电影频道",李连杰电影
+https://live.metshop.top/huya/11342390
+#EXTINF:-1 group-title="电影频道",林正英电影
+https://live.metshop.top/huya/11342421
+#EXTINF:-1 group-title="电影频道",枪战电影
+https://live.metshop.top/huya/21059579
+#EXTINF:-1 group-title="电影频道",楚汉骄雄
+https://live.metshop.top/huya/29465854
+#EXTINF:-1 group-title="电影频道",武侠电影
+https://live.metshop.top/huya/11342427
+#EXTINF:-1 group-title="电影频道",沈腾电影
+https://live.metshop.top/huya/11601968
+#EXTINF:-1 group-title="电影频道",法政先锋
+https://live.metshop.top/huya/23863804
+#EXTINF:-1 group-title="电影频道",洗冤录
+https://live.metshop.top/huya/29465851
+#EXTINF:-1 group-title="电影频道",浙江教科影视
 https://ali-m-l.cztv.com/channels/lantian/channel004/1080p.m3u8
-#EXTINF:-1 group-title="少儿频道",浙江少儿
-https://ali-m-l.cztv.com/channels/lantian/channel008/1080p.m3u8
+#EXTINF:-1 group-title="电影频道",狄仁杰电影
+https://live.metshop.top/huya/30080229
+#EXTINF:-1 group-title="电影频道",玄幻电影
+https://live.metshop.top/huya/11342414
+#EXTINF:-1 group-title="电影频道",王晶电影
+https://live.metshop.top/huya/11602058
+#EXTINF:-1 group-title="电影频道",甄子丹电影
+https://live.metshop.top/huya/11352935
+#EXTINF:-1 group-title="电影频道",电影丧尸片
+http://live.metshop.top/huya/21059578?cdn=alicdn
+#EXTINF:-1 group-title="电影频道",电影八点档
+http://live.metshop.top/huya/880261?cdn=alicdn
+#EXTINF:-1 group-title="电影频道",电影刘德华
+http://live.metshop.top/huya/11342424?cdn=alicdn
+#EXTINF:-1 group-title="电影频道",电影功夫片
+http://live.metshop.top/huya/11352941?cdn=alicdn
+#EXTINF:-1 group-title="地方频道",句容影院
+http://jrlive.jrntv.com/live/_definst_/yingshis/chunklist_w1994429382.m3u8?zjiangsd
