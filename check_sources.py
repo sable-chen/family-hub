@@ -11,8 +11,8 @@ import urllib.parse
 import urllib.request
 
 # ================== 可按需调整的配置 ==================
-SOURCES_FILE = "sources.txt"           # 候选直播源清单（m3u/txt）
-VOD_SOURCES_FILE = "vod_sources.txt"   # 候选点播采集站清单（苹果CMS JSON接口，无JAR）
+SOURCES_FILE = "sources.txt"           # 混合清单：直播源 / 点播接口 / 聚合JSON 都能直接往里贴
+VOD_SOURCES_FILE = "vod_sources.txt"   # 兼容保留：单独贴点播接口也会合并检测
 BASE_TV_JSON = "tv.json"               # 仓库中的基础 tv.json
 FALLBACK_LIVE_FILE = "live.m3u"        # 仓库中的兜底 live.m3u
 DIST_DIR = "dist"
@@ -21,34 +21,100 @@ PAGES_BASE_URL = "https://sable-chen.github.io/family-hub"
 LIVE_PAGES_URL = f"{PAGES_BASE_URL}/live.m3u"
 TV_JSON_PAGES_URL = f"{PAGES_BASE_URL}/tv.json"
 
-# 黑名单关键字（命中频道名、原始网址、跳转后网址、分片网址任意一项均剔除）
+# 黑名单关键字（自动解码 URL 后匹配；同时拦截盗版弹窗源、引流与成人/伦理站）
 BLACKLIST_KEYWORDS = [
+    # 防盗版弹窗与引流
     "264788.xyz",
     "支持作者",
     "telegram",
     "盗版",
     "加群",
+    "公众号",
+    "example.com",
+    # 成人/伦理域名与关键字（适配家庭老人场景）
+    "18+",
+    "18.json",
+    "/18/",
+    "rose/18",
+    "18+2023",
+    "成人",
+    "伦理",
+    "里番",
+    "擦边",
+    "福利片",
+    "午夜",
+    "三级",
+    "限制级",
+    "无码",
+    "有码",
+    "偷拍",
+    "情色",
+    "色情",
+    "麻豆",
+    "抖阴",
+    "porn",
+    "xxx",
+    "jable",
+    "madouse",
+    "hongniuzy",
+    "moduapi",
+    "moduzy",
+    "360zy",
+    "ckzy",
+    "fhapi9",
+    "shayuapi",
+    "vnzyz",
+    "xyezy",
+    "f-1.cc",
+    "suoni",
+    "索尼",
+    "㊙",
 ]
 
-# 直播测速参数
-FETCH_TIMEOUT = 12               # 拉取播放列表/接口超时（秒）
+# 检测苹果 CMS 分类表时，若出现以下词则判定为含成人/伦理站并整站剔除
+ADULT_CLASS_KEYWORDS = [
+    "伦理",
+    "里番",
+    "成人",
+    "福利",
+    "三级",
+    "无码",
+    "有码",
+    "偷拍",
+    "情色",
+    "色情",
+    "18+",
+    "av",
+    "madou",
+    "麻豆",
+    "擦边",
+    "aries",
+    "㊙",
+]
+
+# 抓取与拆解上限（控制整体运行时长，避免超时）
+FETCH_TIMEOUT = 12               # 拉取清单/接口超时（秒）
 STREAM_TIMEOUT = 5               # 拉取 m3u8 或直链首包超时（秒）
-SEGMENT_TIMEOUT = 5              # 单个 ts 分片测速超时（秒）
-SEGMENT_READ_BYTES = 512 * 1024  # 每个分片最多读取 512KB 用于算持续速度
-MAX_SEGMENT_TRIES = 3            # 单个视频最多尝试几个分片（跳过 404）
-MAX_WORKERS = 12                 # 并发测速线程数
-MAX_TEST_PER_SOURCE = 100        # 每个直播源最多抽测频道数（优先测央视和卫视）
+SEGMENT_TIMEOUT = 5              # 单个分片测速超时（秒）
+SEGMENT_READ_BYTES = 512 * 1024  # 每个分片最多读取 512KB 计算持续速度
+MAX_SEGMENT_TRIES = 3            # 单个视频最多试几个分片（跳过 404）
+MAX_WORKERS = 12                 # 直播并发测速线程数
+MAX_VOD_WORKERS = 8              # 点播并发测速线程数
+MAX_TEST_PER_SOURCE = 80         # 每个直播源最多抽测频道数（优先测央视和卫视）
+MAX_TOTAL_LIVE_SOURCES = 12      # 合并拆解后最多测试几个直播源列表
 MAX_LINES_PER_CHANNEL = 3        # 每个频道最多保留几条最快备用线路
 MIN_VALID_CHANNELS = 3           # 至少测通多少个频道才覆盖线上 live.m3u
 
-# 点播测速参数（简洁无 JAR、真分片测速、多试视频、置顶优先）
-MAX_VOD_VIDEO_TRIES = 3          # 每个采集站最多抽测几部影片（防单个过期视频误判）
+# 聚合 JSON 拆解上限
+MAX_MULTI_REPO_CHILDREN = 3      # 遇到多仓 JSON（含 urls）时最多展开几个子仓
+MAX_TOTAL_VOD_CANDIDATES = 28    # 合并拆解后最多测几个无 JAR 点播站
+MAX_VOD_VIDEO_TRIES = 3          # 每个采集站最多抽测几部影片（防单个过期误判）
 MAX_VOD_SITES = 10               # tv.json 最多保留几个最快的无 JAR 点播站
 MIN_VALID_VOD_SITES = 1          # 至少测通几个点播站才覆盖 tv.json 中的 sites
 
 # 直播直链兜底阈值（非 m3u8 的 flv/mp4/ts 直链）
 DIRECT_READ_BYTES = 256 * 1024
-MIN_MEDIA_BYTES = 2048           # 有效媒体至少读取字节数（防空包/提示页）
+MIN_MEDIA_BYTES = 2048
 
 USER_AGENT = (
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
@@ -57,9 +123,81 @@ USER_AGENT = (
 # =====================================================
 
 
+def normalize_url(url: str) -> str:
+    """支持中文域名（Punycode）和中文路径（UTF-8 百分比编码）。"""
+    u = (url or "").strip()
+    if not u:
+        return ""
+    try:
+        parts = urllib.parse.urlsplit(u)
+        if parts.scheme.lower() not in ("http", "https") or not parts.netloc:
+            return u
+        hostname = parts.hostname or ""
+        try:
+            ascii_host = hostname.encode("idna").decode("ascii")
+        except Exception:
+            ascii_host = hostname
+        if ":" in ascii_host and not ascii_host.startswith("["):
+            ascii_host = f"[{ascii_host}]"
+        if parts.username or parts.password:
+            auth = parts.username or ""
+            if parts.password:
+                auth += f":{parts.password}"
+            netloc = f"{auth}@{ascii_host}"
+        else:
+            netloc = ascii_host
+        if parts.port:
+            netloc += f":{parts.port}"
+        path = urllib.parse.quote(parts.path, safe="/%:@!$&'()*+,;=-._~")
+        query = urllib.parse.quote(parts.query, safe="=&%/?:@!$'()*+,;-._~")
+        frag = urllib.parse.quote(parts.fragment, safe="%:@!$&'()*+,;=-._~/?")
+        return urllib.parse.urlunsplit((parts.scheme.lower(), netloc, path, query, frag))
+    except Exception:
+        return u
+
+
+def url_dedup_key(url: str) -> str:
+    n = normalize_url(url).rstrip("/")
+    return n.lower()
+
+
 def is_blacklisted(text: str) -> bool:
-    low = (text or "").lower()
-    return any(kw.lower() in low for kw in BLACKLIST_KEYWORDS)
+    if not text:
+        return False
+    raw = str(text)
+    decoded = raw
+    for _ in range(2):
+        nxt = urllib.parse.unquote(decoded)
+        if nxt == decoded:
+            break
+        decoded = nxt
+    combined = f"{raw} {decoded}".lower()
+    # 去掉 www. 前缀以防子域名变体漏网
+    combined_no_www = re.sub(r"(https?://)www\.", r"\1", combined)
+    for kw in BLACKLIST_KEYWORDS:
+        k = kw.lower()
+        if k in combined or k in combined_no_www:
+            return True
+    return False
+
+
+def has_adult_class(data: dict) -> bool:
+    classes = data.get("class")
+    if not isinstance(classes, list):
+        return False
+    for c in classes:
+        if not isinstance(c, dict):
+            continue
+        tname = str(c.get("type_name") or "").strip().lower()
+        if not tname:
+            continue
+        for kw in ADULT_CLASS_KEYWORDS:
+            if kw == "av":
+                if re.search(r"(^|[^a-z])av([^a-z]|$)", tname):
+                    return True
+            elif kw in tname:
+                return True
+    return False
 
 
 def parse_pinned_and_name(raw_name: str, default_name: str):
@@ -74,9 +212,10 @@ def parse_pinned_and_name(raw_name: str, default_name: str):
 
 
 def load_source_list(path: str, prefix: str = "源", skip_urls=None):
-    """读取每行 `名称|网址` 或 `[置顶]名称|网址` 的清单文件。"""
+    """读取每行 `名称|网址`、`[置顶]名称|网址` 或直接裸网址的清单文件。"""
     entries = []
-    skip_set = {u.rstrip("/") for u in (skip_urls or [])}
+    skip_set = {url_dedup_key(u) for u in (skip_urls or [])}
+    seen = set()
     if not os.path.exists(path):
         return entries
     with open(path, "r", encoding="utf-8-sig") as f:
@@ -92,18 +231,25 @@ def load_source_list(path: str, prefix: str = "源", skip_urls=None):
                 pinned = False
                 name = f"{prefix}{len(entries) + 1}"
                 url = line
-            if url.rstrip("/") in skip_set:
+            if not url.startswith(("http://", "https://")):
                 continue
-            if url.startswith(("http://", "https://")) and not is_blacklisted(name) and not is_blacklisted(url):
-                entries.append({"name": name, "url": url, "pinned": pinned})
+            norm = normalize_url(url)
+            dk = url_dedup_key(norm)
+            if dk in skip_set or dk in seen:
+                continue
+            if is_blacklisted(name) or is_blacklisted(url) or is_blacklisted(norm):
+                continue
+            seen.add(dk)
+            entries.append({"name": name, "url": norm, "raw_url": url, "pinned": pinned})
     return entries
 
 
 def open_url(url: str, timeout: int, extra_headers=None):
+    norm = normalize_url(url)
     headers = {"User-Agent": USER_AGENT, "Accept": "*/*"}
     if extra_headers:
         headers.update(extra_headers)
-    req = urllib.request.Request(url, headers=headers)
+    req = urllib.request.Request(norm, headers=headers)
     return urllib.request.urlopen(req, timeout=timeout)
 
 
@@ -123,13 +269,269 @@ def fetch_text(url: str, timeout: int = FETCH_TIMEOUT):
     return final_url, decode_bytes(raw)
 
 
+def strip_json_comments(text: str) -> str:
+    """安全剔除 TVBox 配置中常见的 // 与 /* */ 注释，保留字符串内的 https:// 等内容。"""
+    out = []
+    i = 0
+    n = len(text)
+    in_str = False
+    escape = False
+    while i < n:
+        ch = text[i]
+        if in_str:
+            out.append(ch)
+            if escape:
+                escape = False
+            elif ch == "\\":
+                escape = True
+            elif ch == '"':
+                in_str = False
+            i += 1
+            continue
+        if ch == '"':
+            in_str = True
+            out.append(ch)
+            i += 1
+            continue
+        if ch == "/" and i + 1 < n and text[i + 1] == "/":
+            i += 2
+            while i < n and text[i] != "\n":
+                i += 1
+            continue
+        if ch == "/" and i + 1 < n and text[i + 1] == "*":
+            i += 2
+            while i + 1 < n and not (text[i] == "*" and text[i + 1] == "/"):
+                i += 1
+            i += 2
+            continue
+        out.append(ch)
+        i += 1
+    cleaned = "".join(out)
+    # 兼容对象/数组末尾多余逗号
+    cleaned = re.sub(r",(\s*[}\]])", r"\1", cleaned)
+    return cleaned
+
+
+def try_parse_json(text: str):
+    stripped = (text or "").lstrip()
+    if not stripped or stripped[0] not in ("{", "["):
+        return None
+    for candidate in (stripped, strip_json_comments(stripped)):
+        try:
+            return json.loads(candidate, strict=False)
+        except Exception:
+            continue
+    return None
+
+
 def looks_like_html(data: bytes) -> bool:
     head = data[:512].decode("utf-8", errors="ignore").lstrip().lower()
     return head.startswith(("<!doctype html", "<html", "<head", "<body")) or "<html" in head[:200]
 
 
+def clean_tvbox_live_url(raw_url: str, base_url: str) -> str:
+    if not isinstance(raw_url, str):
+        return ""
+    u = raw_url.strip()
+    if not u:
+        return ""
+    # 剔除 TVBox 附加参数（如 &&& 后面或 ;pk; 等）
+    u = u.split("&&&", 1)[0].split(";", 1)[0].strip()
+    if u.startswith(("clan://", "file://", "proxy://", "tvbox://", "assets://")):
+        return ""
+    if u.startswith("./") or u.startswith("../"):
+        u = urllib.parse.urljoin(base_url, u)
+    if not u.startswith(("http://", "https://")):
+        return ""
+    return normalize_url(u)
+
+
+def is_no_jar_cms_site(site: dict) -> bool:
+    """只保留不依赖外部 JAR / Python / JS 插件的苹果 CMS 站点。"""
+    if not isinstance(site, dict):
+        return False
+    stype = site.get("type")
+    if stype not in (0, 1, "0", "1"):
+        return False
+    api = str(site.get("api") or "").strip()
+    if not api.startswith(("http://", "https://")):
+        return False
+    low_api = api.lower()
+    if low_api.endswith((".py", ".js", ".jar")) or "csp_" in low_api:
+        return False
+    if site.get("jar"):
+        return False
+    return True
+
+
+def is_vod_api_url(url: str) -> bool:
+    low = (url or "").lower()
+    return "/api.php/provide/vod" in low or "/provide/vod" in low
+
+
+def extract_from_source(entry, live_out, vod_out, seen_live, seen_vod, agg_stats, _depth=0):
+    """
+    自动识别 sources.txt 中每条地址的类型：
+    - 苹果 CMS 点播接口 -> 加入 vod_out
+    - TVBox 聚合 JSON（单仓/多仓） -> 自动拆解出 lives 和无 JAR sites
+    - M3U / TXT 直播列表 -> 加入 live_out
+    """
+    name = entry["name"]
+    url = entry["url"]
+    pinned = entry["pinned"]
+
+    # 直接识别为苹果 CMS 点播接口
+    if is_vod_api_url(url):
+        dk = url_dedup_key(url)
+        if dk not in seen_vod:
+            seen_vod.add(dk)
+            vod_out.append({"name": name, "url": url, "pinned": pinned, "from_agg": "直填"})
+        agg_stats.append({
+            "name": name, "kind": "点播接口", "status": "已识别",
+            "live_added": 0, "vod_added": 1, "filtered": 0,
+        })
+        return
+
+    try:
+        final_url, text = fetch_text(url, timeout=FETCH_TIMEOUT)
+    except Exception as exc:
+        agg_stats.append({
+            "name": name, "kind": "拉取失败", "status": type(exc).__name__,
+            "live_added": 0, "vod_added": 0, "filtered": 0,
+        })
+        return
+
+    if is_blacklisted(final_url):
+        agg_stats.append({
+            "name": name, "kind": "黑名单", "status": "已拦截",
+            "live_added": 0, "vod_added": 0, "filtered": 1,
+        })
+        return
+
+    data = try_parse_json(text)
+    if isinstance(data, dict):
+        # 情况 1：返回 JSON list -> 苹果 CMS 接口
+        if isinstance(data.get("list"), list) and "sites" not in data and "lives" not in data:
+            if has_adult_class(data):
+                agg_stats.append({
+                    "name": name, "kind": "点播接口", "status": "含成人分类已拦截",
+                    "live_added": 0, "vod_added": 0, "filtered": 1,
+                })
+                return
+            dk = url_dedup_key(url)
+            if dk not in seen_vod:
+                seen_vod.add(dk)
+                vod_out.append({"name": name, "url": url, "pinned": pinned, "from_agg": "直填"})
+            agg_stats.append({
+                "name": name, "kind": "点播接口", "status": "已识别",
+                "live_added": 0, "vod_added": 1, "filtered": 0,
+            })
+            return
+
+        # 情况 2：TVBox 单仓 JSON（含 sites 或 lives）
+        if "sites" in data or "lives" in data:
+            live_added = 0
+            vod_added = 0
+            filtered = 0
+
+            for lv in (data.get("lives") or []):
+                if not isinstance(lv, dict):
+                    continue
+                if lv.get("type") not in (None, 0, "0"):
+                    continue
+                lv_name = str(lv.get("name") or f"{name}直播").strip()
+                lv_url = clean_tvbox_live_url(lv.get("url") or "", final_url)
+                if not lv_url:
+                    continue
+                if is_blacklisted(lv_name) or is_blacklisted(lv_url):
+                    filtered += 1
+                    continue
+                dk = url_dedup_key(lv_url)
+                if dk == url_dedup_key(LIVE_PAGES_URL) or dk in seen_live:
+                    continue
+                seen_live.add(dk)
+                live_out.append({
+                    "name": lv_name, "url": lv_url, "pinned": pinned,
+                    "prefetched_text": None, "from_agg": name,
+                })
+                live_added += 1
+
+            for site in (data.get("sites") or []):
+                if not is_no_jar_cms_site(site):
+                    continue
+                s_name = str(site.get("name") or site.get("key") or "未命名站").strip()
+                s_key = str(site.get("key") or "")
+                s_api = normalize_url(str(site.get("api") or "").strip())
+                if is_blacklisted(s_name) or is_blacklisted(s_key) or is_blacklisted(s_api):
+                    filtered += 1
+                    continue
+                dk = url_dedup_key(s_api)
+                if dk in seen_vod:
+                    continue
+                seen_vod.add(dk)
+                vod_out.append({
+                    "name": s_name, "url": s_api, "pinned": pinned, "from_agg": name,
+                })
+                vod_added += 1
+
+            agg_stats.append({
+                "name": name, "kind": "单仓JSON", "status": "已自动拆解",
+                "live_added": live_added, "vod_added": vod_added, "filtered": filtered,
+            })
+            return
+
+        # 情况 3：TVBox 多仓 JSON（含 urls 数组）-> 最多展开 MAX_MULTI_REPO_CHILDREN 个子仓
+        if isinstance(data.get("urls"), list) and _depth < 1:
+            child_added = 0
+            before_live = len(live_out)
+            before_vod = len(vod_out)
+            for child in data["urls"]:
+                if child_added >= MAX_MULTI_REPO_CHILDREN:
+                    break
+                if not isinstance(child, dict):
+                    continue
+                c_name = str(child.get("name") or f"{name}-子仓{child_added + 1}").strip()
+                c_url = clean_tvbox_live_url(child.get("url") or "", final_url)
+                if not c_url or is_blacklisted(c_name) or is_blacklisted(c_url):
+                    continue
+                child_added += 1
+                extract_from_source(
+                    {"name": c_name, "url": c_url, "pinned": pinned},
+                    live_out, vod_out, seen_live, seen_vod, agg_stats, _depth=_depth + 1,
+                )
+            agg_stats.append({
+                "name": name, "kind": "多仓JSON", "status": f"已展开{child_added}个子仓",
+                "live_added": len(live_out) - before_live,
+                "vod_added": len(vod_out) - before_vod,
+                "filtered": 0,
+            })
+            return
+
+    # 情况 4：视为 M3U / TXT 直播列表（避免重复下载，直接带上已拉取的文本）
+    head = text.lstrip()[:300].lower()
+    if "<html" in head or "<!doctype html" in head:
+        agg_stats.append({
+            "name": name, "kind": "网页", "status": "非源格式已跳过",
+            "live_added": 0, "vod_added": 0, "filtered": 0,
+        })
+        return
+
+    dk = url_dedup_key(url)
+    if dk != url_dedup_key(LIVE_PAGES_URL) and dk not in seen_live:
+        seen_live.add(dk)
+        live_out.append({
+            "name": name, "url": url, "pinned": pinned,
+            "prefetched_text": text, "from_agg": "直填",
+        })
+    agg_stats.append({
+        "name": name, "kind": "直播列表", "status": "已识别",
+        "live_added": 1, "vod_added": 0, "filtered": 0,
+    })
+
+
+# ------------------ 真视频分片测速 ------------------
+
 def parse_m3u_master_variants(text: str, base_url: str):
-    """解析 m3u8 主列表（Master Playlist），按带宽从高到低返回子列表 URL。"""
     variants = []
     lines = [ln.strip() for ln in text.splitlines() if ln.strip()]
     for i, ln in enumerate(lines):
@@ -150,7 +552,6 @@ def parse_m3u_master_variants(text: str, base_url: str):
 
 
 def parse_m3u_segments(text: str, base_url: str):
-    """解析 m3u8 媒体列表中的分片 URL 以及是否为短循环结束列表。"""
     lines = [ln.strip() for ln in text.splitlines() if ln.strip()]
     has_endlist = any(ln.upper().startswith("#EXT-X-ENDLIST") for ln in lines)
     extinf_count = sum(1 for ln in lines if ln.upper().startswith("#EXTINF"))
@@ -165,7 +566,6 @@ def parse_m3u_segments(text: str, base_url: str):
 
 
 def download_probe_bytes(url: str, max_bytes: int, timeout: int):
-    """下载媒体字节并计算持续下载速度（KB/s）与首包延迟（ms）。"""
     t0 = time.monotonic()
     with open_url(url, timeout=timeout) as resp:
         final_url = resp.geturl() or url
@@ -200,11 +600,6 @@ def download_probe_bytes(url: str, max_bytes: int, timeout: int):
 
 
 def probe_media_url(url: str, is_live: bool = True, _depth: int = 0):
-    """
-    真实播放测速：
-    - m3u8：跟随 Master 子列表 -> 解析媒体分片 -> 最多试 MAX_SEGMENT_TRIES 个分片（跳过 404）-> 计算 KB/s 速度
-    - 直链视频（flv/mp4/ts）：直接读首段字节测速
-    """
     if _depth > 2 or is_blacklisted(url):
         return None, "blacklisted_or_depth"
 
@@ -266,7 +661,6 @@ def probe_media_url(url: str, is_live: bool = True, _depth: int = 0):
         return None, last_err
 
     segs, has_endlist, extinf_count = parse_m3u_segments(playlist_text, final_url)
-    # 仅对直播过滤短循环提示/广告视频（点播本身就是带 #EXT-X-ENDLIST 的列表）
     if is_live and has_endlist and extinf_count <= 6:
         return None, "short_loop_warning"
     if not segs:
@@ -294,7 +688,7 @@ def probe_media_url(url: str, is_live: bool = True, _depth: int = 0):
     return None, last_err
 
 
-# ------------------ 直播源解析与排序 ------------------
+# ------------------ 直播列表解析与排序 ------------------
 
 def parse_playlist(content: str, source_name: str, source_pinned: bool):
     items = []
@@ -314,7 +708,7 @@ def parse_playlist(content: str, source_name: str, source_pinned: bool):
                 cur_group = (m.group(1).strip() if m else "未分组") or "未分组"
                 cur_name = ln.rsplit(",", 1)[-1].strip() or "未命名频道"
             elif ln.startswith(("http://", "https://")):
-                if cur_name and not is_blacklisted(cur_name) and not is_blacklisted(ln):
+                if cur_name and not is_blacklisted(cur_name) and not is_blacklisted(ln) and not is_blacklisted(cur_group):
                     key = (cur_name, ln)
                     if key not in seen:
                         seen.add(key)
@@ -335,6 +729,8 @@ def parse_playlist(content: str, source_name: str, source_pinned: bool):
             if "," in ln:
                 name, url_part = ln.split(",", 1)
                 name = name.strip()
+                if is_blacklisted(cur_group):
+                    continue
                 for u in url_part.split("#"):
                     u = u.strip()
                     if u.startswith(("http://", "https://")):
@@ -353,7 +749,6 @@ def parse_playlist(content: str, source_name: str, source_pinned: bool):
 
 
 def natural_channel_key(name: str):
-    """自然排序：保证 CCTV1, CCTV2, ..., CCTV10, CCTV13 顺序正确。"""
     m = re.search(r"CCTV[\s\-_]*(\d+)", name.upper())
     if m:
         return (0, int(m.group(1)), name)
@@ -419,7 +814,7 @@ def build_m3u(grouped_channels):
 # ------------------ 点播采集站真分片测速 ------------------
 
 def build_api_url(base_api: str, query_params: dict) -> str:
-    parsed = urllib.parse.urlsplit(base_api)
+    parsed = urllib.parse.urlsplit(normalize_url(base_api))
     q = urllib.parse.parse_qsl(parsed.query, keep_blank_values=True)
     existing_keys = {k for k, _ in q}
     for k, v in query_params.items():
@@ -431,7 +826,6 @@ def build_api_url(base_api: str, query_params: dict) -> str:
 
 
 def extract_m3u8_from_play_url(play_url: str):
-    """从苹果 CMS 的 vod_play_url 中提取去重后的播放链接，优先返回 .m3u8。"""
     m3u8_urls = []
     other_urls = []
     seen = set()
@@ -471,6 +865,7 @@ def test_vod_source(entry):
         "name": name,
         "api": api,
         "pinned": pinned,
+        "from_agg": entry.get("from_agg", "直填"),
         "ok": False,
         "error": "",
         "videos_tried": 0,
@@ -480,28 +875,53 @@ def test_vod_source(entry):
     try:
         detail_url = build_api_url(api, {"ac": "detail", "pg": "1"})
         _, text = fetch_text(detail_url, timeout=FETCH_TIMEOUT)
-        data = json.loads(text)
+        data = try_parse_json(text)
+        if not isinstance(data, dict):
+            st["error"] = "非JSON格式"
+            return st
+        if has_adult_class(data):
+            st["error"] = "含成人分类已拦截"
+            return st
+
         vod_list = data.get("list") or []
         if not vod_list:
             list_url = build_api_url(api, {"ac": "videolist", "pg": "1"})
             _, text = fetch_text(list_url, timeout=FETCH_TIMEOUT)
-            data = json.loads(text)
+            data = try_parse_json(text) or {}
+            if has_adult_class(data):
+                st["error"] = "含成人分类已拦截"
+                return st
             vod_list = data.get("list") or []
 
         if not vod_list:
             st["error"] = "接口返回空列表"
             return st
 
-        if not any(item.get("vod_play_url") for item in vod_list[:5]):
-            ids = ",".join(str(item.get("vod_id", "")) for item in vod_list[:6] if item.get("vod_id"))
+        if not any(isinstance(item, dict) and item.get("vod_play_url") for item in vod_list[:5]):
+            ids = ",".join(
+                str(item.get("vod_id", "")) for item in vod_list[:6] if isinstance(item, dict) and item.get("vod_id")
+            )
             if ids:
                 _, dtext = fetch_text(build_api_url(api, {"ac": "detail", "ids": ids}), timeout=FETCH_TIMEOUT)
-                ddata = json.loads(dtext)
+                ddata = try_parse_json(dtext) or {}
+                if has_adult_class(ddata):
+                    st["error"] = "含成人分类已拦截"
+                    return st
                 vod_list = ddata.get("list") or vod_list
+
+        # 再扫一遍首批影片的分类名，双重拦截成人/伦理站
+        for item in vod_list[:10]:
+            if isinstance(item, dict):
+                tname = str(item.get("type_name") or "").lower()
+                if any(kw in tname for kw in ("伦理", "里番", "成人", "福利", "三级", "无码", "擦边")):
+                    st["error"] = "含成人分类已拦截"
+                    return st
 
         tried = 0
         last_err = "未找到可用播放链接"
         for item in vod_list:
+            if not isinstance(item, dict):
+                continue
             if tried >= MAX_VOD_VIDEO_TRIES:
                 break
             title = (item.get("vod_name") or "").strip()
@@ -523,8 +943,6 @@ def test_vod_source(entry):
                 last_err = err
         st["videos_tried"] = tried
         st["error"] = last_err
-    except json.JSONDecodeError:
-        st["error"] = "非JSON格式"
     except urllib.error.HTTPError as e:
         st["error"] = f"HTTP_{e.code}"
     except Exception as exc:
@@ -586,7 +1004,26 @@ def copy_static_files():
             shutil.copy2(fname, os.path.join(DIST_DIR, fname))
 
 
-def render_reports(live_stats, vod_stats, live_note, vod_note, updated_at):
+def render_reports(agg_stats, live_stats, vod_stats, live_note, vod_note, updated_at):
+    agg_rows_html = []
+    agg_rows_md = []
+    for st in agg_stats:
+        agg_rows_md.append(
+            f"| {st['name']} | {st['kind']} | {st['status']} | {st['live_added']} | {st['vod_added']} | {st['filtered']} |"
+        )
+        agg_rows_html.append(
+            "<tr>"
+            f"<td>{html.escape(st['name'])}</td>"
+            f"<td>{html.escape(st['kind'])}</td>"
+            f"<td>{html.escape(st['status'])}</td>"
+            f"<td>{st['live_added']}</td>"
+            f"<td>{st['vod_added']}</td>"
+            f"<td>{st['filtered']}</td>"
+            "</tr>"
+        )
+    if not agg_rows_html:
+        agg_rows_html.append("<tr><td colspan='6'>暂未在 sources.txt 中启用任何来源</td></tr>")
+
     live_rows_md = []
     live_rows_html = []
     for st in sorted(live_stats, key=lambda x: (x["pinned"], x["ok"], x["passed"], x["avg_kbps"]), reverse=True):
@@ -609,7 +1046,7 @@ def render_reports(live_stats, vod_stats, live_note, vod_note, updated_at):
             "</tr>"
         )
     if not live_rows_html:
-        live_rows_html.append("<tr><td colspan='7'>暂未在 sources.txt 中启用候选直播源</td></tr>")
+        live_rows_html.append("<tr><td colspan='7'>暂未获取到可测的直播源列表</td></tr>")
 
     vod_rows_md = []
     vod_rows_html = []
@@ -619,11 +1056,12 @@ def render_reports(live_stats, vod_stats, live_note, vod_note, updated_at):
         speed_text = f"{st['speed_kbps']} KB/s" if st["ok"] else "-"
         lat_text = f"{st['latency_ms']} ms" if st["ok"] else "-"
         vod_rows_md.append(
-            f"| {pin}{st['name']} | {status_text} | {speed_text} | {lat_text} | {st['videos_tried']} |"
+            f"| {pin}{st['name']} | {st['from_agg']} | {status_text} | {speed_text} | {lat_text} | {st['videos_tried']} |"
         )
         vod_rows_html.append(
             "<tr>"
             f"<td>{html.escape(pin + st['name'])}</td>"
+            f"<td>{html.escape(st['from_agg'])}</td>"
             f"<td>{html.escape(status_text)}</td>"
             f"<td><b>{speed_text}</b></td>"
             f"<td>{lat_text}</td>"
@@ -631,20 +1069,24 @@ def render_reports(live_stats, vod_stats, live_note, vod_note, updated_at):
             "</tr>"
         )
     if not vod_rows_html:
-        vod_rows_html.append("<tr><td colspan='5'>暂未在 vod_sources.txt 中启用候选点播接口</td></tr>")
+        vod_rows_html.append("<tr><td colspan='6'>暂未获取到可测的点播接口</td></tr>")
 
     md = (
         f"## 家庭电视源自动检测报告（{updated_at}）\n\n"
         f"- **直播结果**：{live_note}\n"
         f"- **点播结果**：{vod_note}\n\n"
-        "### 一、直播源分片测速\n\n"
+        "### 一、来源自动识别与拆解\n\n"
+        "| 填入来源 | 类型 | 状态 | 拆出直播 | 拆出点播 | 拦截剔除 |\n"
+        "| :--- | :---: | :---: | :---: | :---: | :---: |\n"
+        + ("\n".join(agg_rows_md) if agg_rows_md else "| （未启用） | - | - | 0 | 0 | 0 |")
+        + "\n\n### 二、直播源真实分片测速\n\n"
         "| 来源名称 | 状态 | 解析 | 抽测 | 测通 | 平均速度 | 平均延迟 |\n"
         "| :--- | :--- | :---: | :---: | :---: | :---: | :---: |\n"
         + ("\n".join(live_rows_md) if live_rows_md else "| （未启用） | - | 0 | 0 | 0 | - | - |")
-        + "\n\n### 二、点播采集站真分片测速（简洁无 JAR）\n\n"
-        "| 站点名称 | 状态 | 实测速度 | 延迟 | 抽测影片数 |\n"
-        "| :--- | :--- | :---: | :---: | :---: |\n"
-        + ("\n".join(vod_rows_md) if vod_rows_md else "| （未启用） | - | - | - | 0 |")
+        + "\n\n### 三、点播采集站真分片测速（简洁无 JAR）\n\n"
+        "| 站点名称 | 所属来源 | 状态 | 实测速度 | 延迟 | 抽测影片数 |\n"
+        "| :--- | :---: | :--- | :---: | :---: | :---: |\n"
+        + ("\n".join(vod_rows_md) if vod_rows_md else "| （未启用） | - | - | - | - | 0 |")
         + "\n\n> 提示：GitHub 检测机房在海外，部分仅限国内宽带或封锁海外 IP 的源可能在此失败，最终以家里电视实播为准。\n"
     )
 
@@ -655,7 +1097,7 @@ def render_reports(live_stats, vod_stats, live_note, vod_note, updated_at):
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>家庭电视源自动检测报告</title>
 <style>
-  body {{ font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif; padding: 14px; max-width: 900px; margin: auto; color: #222; background: #f5f7fa; }}
+  body {{ font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif; padding: 14px; max-width: 960px; margin: auto; color: #222; background: #f5f7fa; }}
   .card {{ background: #fff; border-radius: 12px; padding: 16px; margin-bottom: 14px; box-shadow: 0 2px 8px rgba(0,0,0,.06); overflow-x: auto; }}
   h2, h3 {{ margin: 0 0 10px 0; }}
   p {{ margin: 6px 0; font-size: 14px; line-height: 1.6; }}
@@ -668,7 +1110,7 @@ def render_reports(live_stats, vod_stats, live_note, vod_note, updated_at):
 </head>
 <body>
   <div class="card">
-    <h2>家庭电视源自动检测报告（升级版）</h2>
+    <h2>家庭电视源自动检测报告（全自动混填版）</h2>
     <p>更新时间：{html.escape(updated_at)}</p>
     <p><b>直播：</b>{html.escape(live_note)}</p>
     <p><b>点播：</b>{html.escape(vod_note)}</p>
@@ -678,16 +1120,23 @@ def render_reports(live_stats, vod_stats, live_note, vod_note, updated_at):
     </p>
   </div>
   <div class="card">
-    <h3>一、直播源真实分片测速</h3>
+    <h3>一、来源自动识别与拆解（已内置黑名单与成人过滤）</h3>
+    <table>
+      <tr><th>填入来源</th><th>类型</th><th>状态</th><th>拆出直播</th><th>拆出点播</th><th>拦截剔除</th></tr>
+      {"".join(agg_rows_html)}
+    </table>
+  </div>
+  <div class="card">
+    <h3>二、直播源真实分片测速</h3>
     <table>
       <tr><th>来源名称</th><th>状态</th><th>解析</th><th>抽测</th><th>测通</th><th>平均速度</th><th>平均延迟</th></tr>
       {"".join(live_rows_html)}
     </table>
   </div>
   <div class="card">
-    <h3>二、点播采集站真分片测速（无 JAR 简洁版，最多保留前 {MAX_VOD_SITES} 个）</h3>
+    <h3>三、点播采集站真分片测速（无 JAR 简洁版，最多保留前 {MAX_VOD_SITES} 个）</h3>
     <table>
-      <tr><th>站点名称</th><th>状态</th><th>实测速度</th><th>延迟</th><th>抽测影片数</th></tr>
+      <tr><th>站点名称</th><th>所属来源</th><th>状态</th><th>实测速度</th><th>延迟</th><th>抽测影片数</th></tr>
       {"".join(vod_rows_html)}
     </table>
     <p class="tip">提示：检测运行在海外服务器，部分国内宽带专用或屏蔽海外 IP 的站点在此可能显示未通过，实播以家里电视网络为准。</p>
@@ -703,12 +1152,42 @@ def main():
     tz_cst = datetime.timezone(datetime.timedelta(hours=8))
     updated_at = datetime.datetime.now(tz_cst).strftime("%Y-%m-%d %H:%M 北京时间")
 
-    # 1. 直播源检测
-    live_sources = load_source_list(SOURCES_FILE, prefix="直播源", skip_urls=[LIVE_PAGES_URL])
+    # 1. 读取 sources.txt（直播/点播/单仓JSON/多仓JSON 混填自动识别）+ 兼容 vod_sources.txt
+    mixed_entries = load_source_list(SOURCES_FILE, prefix="来源", skip_urls=[LIVE_PAGES_URL, TV_JSON_PAGES_URL])
+    extra_vod_entries = load_source_list(VOD_SOURCES_FILE, prefix="点播站")
+
+    live_candidates = []
+    vod_candidates = []
+    seen_live = set()
+    seen_vod = set()
+    agg_stats = []
+
+    for entry in mixed_entries:
+        extract_from_source(entry, live_candidates, vod_candidates, seen_live, seen_vod, agg_stats)
+
+    for entry in extra_vod_entries:
+        dk = url_dedup_key(entry["url"])
+        if dk not in seen_vod:
+            seen_vod.add(dk)
+            vod_candidates.append({
+                "name": entry["name"],
+                "url": entry["url"],
+                "pinned": entry["pinned"],
+                "from_agg": "vod_sources",
+            })
+
+    # 置顶优先排序并截断上限，防止超大规模聚合跑超时
+    live_candidates.sort(key=lambda x: 0 if x.get("pinned") else 1)
+    live_candidates = live_candidates[:MAX_TOTAL_LIVE_SOURCES]
+
+    vod_candidates.sort(key=lambda x: 0 if x.get("pinned") else 1)
+    vod_candidates = vod_candidates[:MAX_TOTAL_VOD_CANDIDATES]
+
+    # 2. 直播源真分片测速
     live_stats = []
     all_live_passed = []
 
-    for src in live_sources:
+    for src in live_candidates:
         st = {
             "name": src["name"],
             "pinned": src["pinned"],
@@ -721,7 +1200,9 @@ def main():
             "avg_ms": 0,
         }
         try:
-            _, text = fetch_text(src["url"], timeout=FETCH_TIMEOUT)
+            text = src.get("prefetched_text")
+            if text is None:
+                _, text = fetch_text(src["url"], timeout=FETCH_TIMEOUT)
             parsed = parse_playlist(text, src["name"], src["pinned"])
             st["ok"] = True
             st["parsed"] = len(parsed)
@@ -757,8 +1238,8 @@ def main():
 
     if len(unique_names) < MIN_VALID_CHANNELS:
         fallback_copy_live()
-        if not live_sources:
-            live_note = "sources.txt 暂未启用候选源，已保留现有 live.m3u。"
+        if not live_candidates:
+            live_note = "暂未启用直播源（或未从聚合 JSON 中拆出直播源），已保留现有 live.m3u。"
         else:
             live_note = f"本轮有效频道不足 {MIN_VALID_CHANNELS} 个（实测 {len(unique_names)} 个），已保留现有 live.m3u，未清空电视。"
     else:
@@ -768,12 +1249,11 @@ def main():
         total_lines = m3u_content.count("#EXTINF:")
         live_note = f"已更新 live.m3u：保留 {len(unique_names)} 个频道、{total_lines} 条最快可用线路（每个台最多 {MAX_LINES_PER_CHANNEL} 条）。"
 
-    # 2. 点播采集站检测（简洁无 JAR 版，写入 tv.json）
-    vod_sources = load_source_list(VOD_SOURCES_FILE, prefix="点播站")
+    # 3. 点播采集站真分片测速（简洁无 JAR 版，写入 tv.json）
     vod_stats = []
-    if vod_sources:
-        with concurrent.futures.ThreadPoolExecutor(max_workers=min(6, len(vod_sources))) as ex:
-            vod_stats = list(ex.map(test_vod_source, vod_sources))
+    if vod_candidates:
+        with concurrent.futures.ThreadPoolExecutor(max_workers=min(MAX_VOD_WORKERS, len(vod_candidates))) as ex:
+            vod_stats = list(ex.map(test_vod_source, vod_candidates))
 
     vod_passed = [v for v in vod_stats if v["ok"]]
     vod_passed.sort(key=lambda x: (0 if x["pinned"] else 1, -x["speed_kbps"], x["latency_ms"]))
@@ -802,13 +1282,13 @@ def main():
         tv_data["spider"] = ""
         vod_note = f"已按真分片速度更新 tv.json：保留 {len(new_sites)} 个最快可用点播站（置顶优先，无 JAR）。"
     else:
-        if not vod_sources:
-            vod_note = "vod_sources.txt 暂未启用候选接口，已保留现有 tv.json 中的站点配置。"
+        if not vod_candidates:
+            vod_note = "暂未启用点播接口（或未从聚合 JSON 中拆出无 JAR 接口），已保留现有 tv.json 中的站点配置。"
         else:
-            vod_note = "本轮没有测通的点播接口（常见原因：海外检测 IP 被站点拦截），已保留现有 tv.json 中的站点配置。"
+            vod_note = "本轮没有测通的点播接口（常见原因：海外检测 IP 被站点拦截或含成人分类被过滤），已保留现有 tv.json 中的站点配置。"
 
     existing_lives = tv_data.get("lives") or []
-    other_lives = [lv for lv in existing_lives if lv.get("url") != LIVE_PAGES_URL]
+    other_lives = [lv for lv in existing_lives if url_dedup_key(lv.get("url", "")) != url_dedup_key(LIVE_PAGES_URL)]
     first_epg = (
         (existing_lives[0].get("epg") if existing_lives else "")
         or "http://epg.51zmt.top:8000/api/diyp/?ch={name}&date={date}"
@@ -826,7 +1306,7 @@ def main():
         json.dump(tv_data, f, ensure_ascii=False, indent=2)
         f.write("\n")
 
-    md, page_html = render_reports(live_stats, vod_stats, live_note, vod_note, updated_at)
+    md, page_html = render_reports(agg_stats, live_stats, vod_stats, live_note, vod_note, updated_at)
     with open(os.path.join(DIST_DIR, "index.html"), "w", encoding="utf-8") as f:
         f.write(page_html)
 
