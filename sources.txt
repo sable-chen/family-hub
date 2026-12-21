@@ -4,7 +4,7 @@
 
 # ===== 直播源（公开聚合，已自动过滤 264788.xyz 等黑名单）=====
 直播-IPTV4|https://live.zbds.top/tv/iptv4.m3u
-直播-myIPTV|https://gh-proxy.org/raw.githubusercontent.com/suxuang/myIPTV/main/ipv4.m3u
+# 直播-myIPTV|https://gh-proxy.org/raw.githubusercontent.com/suxuang/myIPTV/main/ipv4.m3u
 直播-IPTV2026精简版|https://raw.githubusercontent.com/jiandantv/IPTV2026/main/live_lite.m3u
 
 # ===== 点播聚合配置（自动拆解出无JAR采集站并过滤成人/伦理分类）=====
