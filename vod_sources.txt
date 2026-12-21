@@ -1,0 +1,7 @@
+# 每行格式：站点名称|苹果CMS接口网址  或  [置顶]站点名称|接口网址
+# 仅填写你自行确认可用且合法的标准 JSON 接口（例如结尾类似 /api.php/provide/vod/）
+# 删掉行首 # 后生效；测速通过且排前 10 的站点会自动写入 tv.json，电视上不显示 [置顶] 字样
+
+# [置顶]电影主站|https://这里填你的接口/api.php/provide/vod/
+# 短剧专区|https://这里填你的短剧接口/api.php/provide/vod/
+# 备选影院|https://这里填备选接口/api.php/provide/vod/
