@@ -1,0 +1,40 @@
+{
+  "spider": "",
+  "wallpaper": "",
+  "lives": [
+    {
+      "name": "家庭直播（央视/卫视）",
+      "type": 0,
+      "url": "https://sable-chen.github.io/family-hub/live.m3u",
+      "playerType": 1,
+      "epg": "http://epg.51zmt.top:8000/api/diyp/?ch={name}&date={date}"
+    }
+  ],
+  "sites": [
+    {
+      "key": "movie_sample",
+      "name": "电影片库（请替换为有效苹果CMS接口）",
+      "type": 1,
+      "api": "https://example.com/api.php/provide/vod/",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "short_drama_sample",
+      "name": "短剧专区（请替换为有效苹果CMS接口）",
+      "type": 1,
+      "api": "https://example.com/api.php/provide/vod/",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    }
+  ],
+  "parses": [
+    {
+      "name": "默认解析",
+      "type": 0,
+      "url": "https://example.com/?url="
+    }
+  ]
+}

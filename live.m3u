@@ -1,0 +1,13 @@
+#EXTM3U
+#EXTINF:-1 group-title="连通性测试",测试画面（能播放即代表同步成功）
+https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8
+#EXTINF:-1 group-title="央视",CCTV-1 综合
+https://请替换为有效的CCTV1直播源1.m3u8
+#EXTINF:-1 group-title="央视",CCTV-1 综合
+https://请替换为有效的CCTV1备用源2.m3u8
+#EXTINF:-1 group-title="央视",CCTV-6 电影
+https://请替换为有效的CCTV6直播源.m3u8
+#EXTINF:-1 group-title="央视",CCTV-8 电视剧
+https://请替换为有效的CCTV8直播源.m3u8
+#EXTINF:-1 group-title="卫视",湖南卫视
+https://请替换为有效的湖南卫视源.m3u8
