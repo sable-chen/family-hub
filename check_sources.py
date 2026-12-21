@@ -1300,7 +1300,7 @@ def main():
         "playerType": 1,
         "epg": first_epg,
     }
-    tv_data["lives"] = [primary_live] + other_lives[:2]
+    tv_data["lives"] = [primary_live]
 
     with open(os.path.join(DIST_DIR, "tv.json"), "w", encoding="utf-8") as f:
         json.dump(tv_data, f, ensure_ascii=False, indent=2)
