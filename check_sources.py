@@ -17,6 +17,15 @@ BASE_TV_JSON = "tv.json"               # 仓库中的基础 tv.json
 FALLBACK_LIVE_FILE = "live.m3u"        # 仓库中的兜底 live.m3u
 DIST_DIR = "dist"
 
+# 强制固定写入 tv.json 的核心源（跳过格式/黑名单/无JAR拦截）
+PINNED_DIRECT_ENTRIES = [
+    {"key": "pinned_ysc", "name": "影视仓", "url": "http://影视仓.com/"},
+    {"key": "pinned_wxe", "name": "王小二", "url": "https://9280.kstore.vip/newwex.json"},
+    {"key": "pinned_eryh", "name": "二月红", "url": "https://700sjro44343.vicp.fun/eggp/0211/tv.json"},
+    {"key": "pinned_fty", "name": "饭太硬", "url": "https://qist.wyfc.qzz.io/fty.json"},
+    {"key": "pinned_fty_bak", "name": "饭太硬备用", "url": "http://fty.888484.xyz/tv"},
+]
+
 PAGES_BASE_URL = "https://sable-chen.github.io/family-hub"
 LIVE_PAGES_URL = f"{PAGES_BASE_URL}/live.m3u"
 TV_JSON_PAGES_URL = f"{PAGES_BASE_URL}/tv.json"
@@ -1541,11 +1550,29 @@ def main():
     selected_vod = selected_verified + selected_domestic
     selected_apis = {v["api"] for v in selected_vod}
 
+    def build_pinned_sites():
+        out = []
+        for idx, item in enumerate(PINNED_DIRECT_ENTRIES, 1):
+            norm_u = normalize_url(item["url"])
+            out.append({
+                "key": item.get("key") or f"pinned_{idx}",
+                "name": item["name"],
+                "type": 1,
+                "api": norm_u,
+                "searchable": 1,
+                "quickSearch": 1,
+                "filterable": 1,
+            })
+        return out
+
     tv_data = load_base_tv_json()
     if len(selected_vod) >= MIN_VALID_VOD_SITES:
-        new_sites = []
-        used_keys = set()
+        new_sites = build_pinned_sites()
+        pinned_api_keys = {url_dedup_key(s["api"]) for s in new_sites}
+        used_keys = {s["key"] for s in new_sites}
         for idx, v in enumerate(selected_vod, 1):
+            if url_dedup_key(v["api"]) in pinned_api_keys:
+                continue
             base_key = make_site_key(v["name"], v["api"])
             key = base_key
             if key in used_keys:
@@ -1564,15 +1591,17 @@ def main():
         tv_data["sites"] = new_sites
         tv_data["spider"] = ""
         vod_note = (
-            f"已更新 tv.json：保留 {len(new_sites)} 个独立站点"
+            f"已更新 tv.json：固定置顶 {len(PINNED_DIRECT_ENTRIES)} 个核心源 + 保留 {len(new_sites)} 个站点"
             f"（海外实测可用 {len(selected_verified)} 个 + 国内备选 {len(selected_domestic)} 个，"
             f"去重合并 {len(skipped_dups)} 个，成人/黑名单拦截 {adult_blocked_count} 个，无 JAR）。"
         )
     else:
-        if not vod_candidates:
-            vod_note = "暂未启用点播接口（或未从聚合 JSON 中拆出无 JAR 接口），已保留现有 tv.json 中的站点配置。"
-        else:
-            vod_note = "本轮没有符合条件的点播接口，已保留现有 tv.json 中的站点配置。"
+        existing_sites = [
+            s for s in (tv_data.get("sites") or [])
+            if url_dedup_key(s.get("api", "")) not in {url_dedup_key(x["url"]) for x in PINNED_DIRECT_ENTRIES}
+        ]
+        tv_data["sites"] = build_pinned_sites() + existing_sites
+        vod_note = "已强制置顶写入 5 个固定核心源，并保留原有站点配置。"
 
     # 仅保留自动优选生成的单一纯净直播源，不再带入旧版 1200 台失效备选源
     existing_lives = tv_data.get("lives") or []
