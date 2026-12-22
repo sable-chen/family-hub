@@ -1,0 +1,74 @@
+name: 自动检测并发布电视源
+
+on:
+  schedule:
+    # 北京时间 02:00 (UTC 18:00) 与 北京时间 14:00 (UTC 06:00)
+    - cron: "0 18 * * *"
+    - cron: "0 6 * * *"
+  workflow_dispatch: {}
+  push:
+    branches:
+      - main
+    paths:
+      - "check_sources.py"
+      - "sync_clbug.py"
+      - "sources.txt"
+      - "vod_sources.txt"
+      - "tv.json"
+      - "live.m3u"
+      - ".github/workflows/**"
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "family-hub-pages-deploy"
+  cancel-in-progress: true
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: 拉取仓库
+        uses: actions/checkout@v5
+
+      - name: 准备 Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: 每日巡检 tvbox.clbug.com 并同步 5 个固定源
+        run: python sync_clbug.py
+
+      - name: 执行真分片测速并生成配置
+        run: python check_sources.py
+
+      - name: 回写最新配置与巡检快照到仓库
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          cp dist/live.m3u live.m3u
+          cp dist/tv.json tv.json
+          git add -A sources.txt live.m3u tv.json .github/clbug_snapshot.json 2>/dev/null || git add sources.txt live.m3u tv.json
+          if [ -n "$(git status --porcelain)" ]; then
+            git commit -m "chore: 自动更新电视源 ($(date -u '+%Y-%m-%d %H:%M UTC'))"
+            git pull --rebase --autostash origin main
+            git push
+          else
+            echo "源无变化，跳过提交"
+          fi
+
+      - name: 配置发布页面
+        uses: actions/configure-pages@v5
+
+      - name: 打包发布文件
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: "dist"
+
+      - name: 发布到 GitHub 页面
+        id: deployment
+        uses: actions/deploy-pages@v5

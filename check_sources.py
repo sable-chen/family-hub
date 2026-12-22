@@ -379,7 +379,7 @@ def load_source_list(path: str, prefix: str = "源", skip_urls=None):
             dk = url_dedup_key(norm)
             if dk in skip_set or dk in seen:
                 continue
-            if is_blacklisted(name) or is_blacklisted(url) or is_blacklisted(norm):
+            if not pinned and (is_blacklisted(name) or is_blacklisted(url) or is_blacklisted(norm)):
                 continue
             seen.add(dk)
             entries.append({"name": name, "url": norm, "raw_url": url, "pinned": pinned})
@@ -1530,9 +1530,14 @@ def main():
     domestic_vod = [v for v in unique_vod if v["tier"] == "domestic_candidate"]
     adult_blocked_count = sum(1 for v in unique_vod if v["tier"] == "adult")
 
-    selected_verified = verified_vod[:MAX_VERIFIED_VOD_SITES]
+    pinned_vod = [v for v in unique_vod if v.get("pinned")]
+    pinned_apis = {v["api"] for v in pinned_vod}
+    remaining_verified = [v for v in verified_vod if v["api"] not in pinned_apis]
+    remaining_domestic = [v for v in domestic_vod if v["api"] not in pinned_apis]
+
+    selected_verified = pinned_vod + remaining_verified[: max(0, MAX_VERIFIED_VOD_SITES - len(pinned_vod))]
     remaining_slots = max(0, MAX_VOD_SITES - len(selected_verified))
-    selected_domestic = domestic_vod[: min(MAX_DOMESTIC_FALLBACK_SITES, remaining_slots)]
+    selected_domestic = remaining_domestic[: min(MAX_DOMESTIC_FALLBACK_SITES, remaining_slots)]
     selected_vod = selected_verified + selected_domestic
     selected_apis = {v["api"] for v in selected_vod}
 
