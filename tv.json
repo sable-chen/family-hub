@@ -84,19 +84,19 @@
       "filterable": 1
     },
     {
-      "key": "vod_ikunzyapi_com",
-      "name": "丨爱看2k丨微广",
+      "key": "vod_caiji_dyttzyapi_com",
+      "name": "天堂采集（备）",
       "type": 1,
-      "api": "https://ikunzyapi.com/api.php/provide/vod/from/ikm3u8/",
+      "api": "http://caiji.dyttzyapi.com/api.php/provide/vod/from/dyttm3u8/at/m3u8/",
       "searchable": 1,
       "quickSearch": 1,
       "filterable": 1
     },
     {
-      "key": "vod_caiji_dyttzyapi_com",
-      "name": "天堂采集（备）",
+      "key": "vod_ikunzyapi_com",
+      "name": "丨爱看2k丨微广（备）",
       "type": 1,
-      "api": "http://caiji.dyttzyapi.com/api.php/provide/vod/from/dyttm3u8/at/m3u8/",
+      "api": "https://ikunzyapi.com/api.php/provide/vod/from/ikm3u8/",
       "searchable": 1,
       "quickSearch": 1,
       "filterable": 1
@@ -151,15 +151,6 @@
       "name": "暴风影音（备）",
       "type": 1,
       "api": "https://app.bfzyapi.com/api.php/provide/vod/",
-      "searchable": 1,
-      "quickSearch": 1,
-      "filterable": 1
-    },
-    {
-      "key": "vod_154_219_117_232",
-      "name": "建安（备）",
-      "type": 1,
-      "api": "http://154.219.117.232:9981/jacloudapi.php/provide/vod",
       "searchable": 1,
       "quickSearch": 1,
       "filterable": 1
