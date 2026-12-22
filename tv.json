@@ -21,6 +21,15 @@
       "filterable": 1
     },
     {
+      "key": "vod_ikunzyapi_com",
+      "name": "采集视频3",
+      "type": 1,
+      "api": "https://ikunzyapi.com/api.php/provide/vod",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
       "key": "vod_jkunzyapi_com",
       "name": "鸡坤 采集",
       "type": 1,
@@ -43,15 +52,6 @@
       "name": "天堂采集（备）",
       "type": 1,
       "api": "http://caiji.dyttzyapi.com/api.php/provide/vod/from/dyttm3u8/at/m3u8/",
-      "searchable": 1,
-      "quickSearch": 1,
-      "filterable": 1
-    },
-    {
-      "key": "vod_ikunzyapi_com",
-      "name": "丨爱看2k丨微广（备）",
-      "type": 1,
-      "api": "https://ikunzyapi.com/api.php/provide/vod/from/ikm3u8/",
       "searchable": 1,
       "quickSearch": 1,
       "filterable": 1
