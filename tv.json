@@ -12,10 +12,10 @@
   ],
   "sites": [
     {
-      "key": "vod_ikunzyapi_com",
-      "name": "丨爱看2k丨微广",
+      "key": "vod_ffzy5_tv",
+      "name": "非凡资源（备）",
       "type": 1,
-      "api": "https://ikunzyapi.com/api.php/provide/vod/from/ikm3u8/",
+      "api": "http://ffzy5.tv/api.php/provide/vod",
       "searchable": 1,
       "quickSearch": 1,
       "filterable": 1
@@ -39,15 +39,6 @@
       "filterable": 1
     },
     {
-      "key": "vod_cj_lziapi_com",
-      "name": "量子资源(切)",
-      "type": 1,
-      "api": "http://cj.lziapi.com/api.php/provide/vod/",
-      "searchable": 1,
-      "quickSearch": 1,
-      "filterable": 1
-    },
-    {
       "key": "vod_caiji_dyttzyapi_com",
       "name": "天堂采集（备）",
       "type": 1,
@@ -57,10 +48,10 @@
       "filterable": 1
     },
     {
-      "key": "vod_ffzy1_tv",
-      "name": "非凡资源（备）",
+      "key": "vod_ikunzyapi_com",
+      "name": "丨爱看2k丨微广（备）",
       "type": 1,
-      "api": "http://ffzy1.tv/api.php/provide/vod/",
+      "api": "https://ikunzyapi.com/api.php/provide/vod/from/ikm3u8/",
       "searchable": 1,
       "quickSearch": 1,
       "filterable": 1
@@ -97,6 +88,15 @@
       "name": "天涯（备）",
       "type": 1,
       "api": "http://tyyszy.com/api.php/provide/vod",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "vod_cj_lziapi_com",
+      "name": "量子资源(切)（备）",
+      "type": 1,
+      "api": "http://cj.lziapi.com/api.php/provide/vod/",
       "searchable": 1,
       "quickSearch": 1,
       "filterable": 1
