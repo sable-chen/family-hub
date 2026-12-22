@@ -58,7 +58,7 @@
     },
     {
       "key": "vod_ffzy5_tv",
-      "name": "非凡资源（备）",
+      "name": "非凡资源",
       "type": 1,
       "api": "http://ffzy5.tv/api.php/provide/vod",
       "searchable": 1,
@@ -66,10 +66,19 @@
       "filterable": 1
     },
     {
-      "key": "vod_jkunzyapi_com",
-      "name": "鸡坤 采集",
+      "key": "vod_apidanaizi_com",
+      "name": "大奶子 采集",
       "type": 1,
-      "api": "https://jkunzyapi.com/api.php/provide/vod/",
+      "api": "https://apidanaizi.com/api.php/provide/vod",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "vod_ikunzyapi_com",
+      "name": "IK",
+      "type": 1,
+      "api": "https://ikunzyapi.com/api.php/provide/vod/from/ikm3u8/",
       "searchable": 1,
       "quickSearch": 1,
       "filterable": 1
@@ -84,37 +93,19 @@
       "filterable": 1
     },
     {
+      "key": "vod_sdzyapi_com",
+      "name": "闪电资源(切)（备）",
+      "type": 1,
+      "api": "http://sdzyapi.com/api.php/provide/vod/",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
       "key": "vod_caiji_dyttzyapi_com",
       "name": "天堂采集（备）",
       "type": 1,
       "api": "http://caiji.dyttzyapi.com/api.php/provide/vod/from/dyttm3u8/at/m3u8/",
-      "searchable": 1,
-      "quickSearch": 1,
-      "filterable": 1
-    },
-    {
-      "key": "vod_ikunzyapi_com",
-      "name": "丨爱看2k丨微广（备）",
-      "type": 1,
-      "api": "https://ikunzyapi.com/api.php/provide/vod/from/ikm3u8/",
-      "searchable": 1,
-      "quickSearch": 1,
-      "filterable": 1
-    },
-    {
-      "key": "vod_api_guangsuapi_com",
-      "name": "光速资源(切)（备）",
-      "type": 1,
-      "api": "https://api.guangsuapi.com/api.php/provide/vod/",
-      "searchable": 1,
-      "quickSearch": 1,
-      "filterable": 1
-    },
-    {
-      "key": "vod_api_xinlangapi_com",
-      "name": "新浪资源(切)（备）",
-      "type": 1,
-      "api": "http://api.xinlangapi.com/xinlangapi.php/provide/vod/",
       "searchable": 1,
       "quickSearch": 1,
       "filterable": 1
