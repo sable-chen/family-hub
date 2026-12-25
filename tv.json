@@ -66,10 +66,19 @@
       "filterable": 1
     },
     {
-      "key": "vod_api_wsyzy_net",
-      "name": "旺旺二号",
+      "key": "vod_ikunzyapi_com",
+      "name": "爱坤资源",
       "type": 1,
-      "api": "https://api.wsyzy.net/api.php/provide/vod/",
+      "api": "https://ikunzyapi.com/api.php/provide/vod",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "vod_apidanaizi_com",
+      "name": "大奶子 采集",
+      "type": 1,
+      "api": "https://apidanaizi.com/api.php/provide/vod",
       "searchable": 1,
       "quickSearch": 1,
       "filterable": 1
@@ -84,26 +93,35 @@
       "filterable": 1
     },
     {
-      "key": "vod_ikunzyapi_com",
-      "name": "爱坤资源",
+      "key": "vod_jkunzyapi_com",
+      "name": "鸡坤 采集",
       "type": 1,
-      "api": "https://ikunzyapi.com/api.php/provide/vod",
+      "api": "https://jkunzyapi.com/api.php/provide/vod/",
       "searchable": 1,
       "quickSearch": 1,
       "filterable": 1
     },
     {
-      "key": "vod_jyzyapi_com",
-      "name": "金鹰资源",
+      "key": "vod_ffzy_tv",
+      "name": "影视 • 非凡",
       "type": 1,
-      "api": "https://jyzyapi.com/provide/vod/",
+      "api": "http://ffzy.tv/api.php/provide/vod/",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },
+    {
+      "key": "vod_api_wsyzy_net",
+      "name": "裤佬丨采集",
+      "type": 1,
+      "api": "https://api.wsyzy.net/api.php/provide/vod",
       "searchable": 1,
       "quickSearch": 1,
       "filterable": 1
     },
     {
       "key": "vod_sdzyapi_com",
-      "name": "闪电资源(切)（备）",
+      "name": "闪电资源(切)",
       "type": 1,
       "api": "http://sdzyapi.com/api.php/provide/vod/",
       "searchable": 1,
