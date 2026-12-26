@@ -5,7 +5,7 @@
     {
       "name": "家庭直播（自动优选）",
       "type": 0,
-      "url": "https://sable-chen.github.io/family-hub/live.m3u",
+      "url": "https://Cancer-C.github.io/family-hub/live.m3u",
       "playerType": 1,
       "epg": "http://epg.51zmt.top:8000/api/diyp/?ch={name}&date={date}"
     }
@@ -58,18 +58,9 @@
     },
     {
       "key": "vod_ffzy5_tv",
-      "name": "非凡资源",
+      "name": "非凡资源（备）",
       "type": 1,
       "api": "http://ffzy5.tv/api.php/provide/vod",
-      "searchable": 1,
-      "quickSearch": 1,
-      "filterable": 1
-    },
-    {
-      "key": "vod_api_wsyzy_net",
-      "name": "旺旺二号",
-      "type": 1,
-      "api": "https://api.wsyzy.net/api.php/provide/vod/",
       "searchable": 1,
       "quickSearch": 1,
       "filterable": 1
@@ -84,10 +75,10 @@
       "filterable": 1
     },
     {
-      "key": "vod_jkunzyapi_com",
-      "name": "鸡坤 采集",
+      "key": "vod_api_changzhang_tv",
+      "name": "厂长二号",
       "type": 1,
-      "api": "https://jkunzyapi.com/api.php/provide/vod/",
+      "api": "https://api.changzhang.tv/api.php/provide/vod/",
       "searchable": 1,
       "quickSearch": 1,
       "filterable": 1
