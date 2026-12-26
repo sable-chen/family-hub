@@ -1,16 +1,88 @@
-# family-hub
+# 家庭电视源自动维护中心（family-hub）
 
-家庭电视（TVBoxOSC）专用云端配置仓库。
+> 一个面向家庭电视的 **TVBox / 影视仓远程免维护配置中心**。  
+> 电视端只需填入一个固定地址，后续的**源地址巡检、直播测速、点播过滤、去重优选与自动发布**全部由 GitHub Actions 自动完成，无需手动频繁更换配置。
 
-## 电视端固定接口地址
-- 主地址（GitHub Pages，更新后约 1~2 分钟生效）：
-  `https://sable-chen.github.io/family-hub/tv.json`
-- 备用加速地址（若家里网络直连 github.io 较慢时使用）：
-  `https://cdn.jsdelivr.net/gh/sable-chen/family-hub@main/tv.json`
+---
 
-## 手机端日常维护步骤
-1. 打开 GitHub App 或手机浏览器进入本仓库。
-2. 直播失效修改 `live.m3u`；电影/短剧接口失效修改 `tv.json`。
-3. 点击右上角铅笔图标编辑并提交（Commit changes）。
-4. 到顶部 **Actions** 确认最新一次提交为绿色对勾（格式无误）。
-5. 等待 1~2 分钟，让家里人重启电视软件即可自动同步。
+## 一、核心功能与亮点
+
+- **一个固定入口管全家电视**：电视/手机端只需填入 `tv.json` 固定地址，同时提供点播站源（`sites`）与优选直播列表（`lives` → `live.m3u`）。
+- **点播与直播清晰分离**：
+  - **点播**：支持置顶固定 5 个核心源，并自动拆解聚合 JSON 中的无 JAR 苹果 CMS 采集站。
+  - **直播**：从多个 M3U/TXT 直播源中自动抽测真实视频分片，去重并保留每个频道最快的最多 3 条线路。
+- **每日定时自动更新**：通过 GitHub Actions 定时任务（北京时间每天 **02:00** 与 **14:00**）自动巡检 `tvbox.clbug.com/user.php` 并重新测速；有变化才自动提交回仓库并部署到 GitHub Pages。
+- **家庭安全与防清空兜底**：内置黑名单与成人/伦理分类过滤、主域名与站名去重，以及测速异常时保留上一版可用配置的保护机制。
+- **可视化检测报告**：每次运行自动生成网页版检测报告，打开 GitHub Pages 首页即可直观查看拆解结果、测速速度、延迟与去重状态。
+
+---
+
+## 二、常用固定地址
+
+| 用途 | 固定访问地址 |
+| :--- | :--- |
+| **电视 / 手机端总配置入口（推荐）** | `https://Cancer-C.github.io/family-hub/tv.json` |
+| **优选直播源直链（M3U）** | `https://Cancer-C.github.io/family-hub/live.m3u` |
+| **在线自动检测报告页** | `https://Cancer-C.github.io/family-hub/` |
+
+---
+
+## 三、仓库文件说明
+
+| 文件 / 目录 | 功能说明 |
+| :--- | :--- |
+| `sources.txt` | **源清单入口**。按 `名称\|网址` 或 `[置顶]名称\|网址` 填写，以 `#` 开头的行不生效。 |
+| `sync_clbug.py` | **每日巡检脚本**。自动抓取 `https://tvbox.clbug.com/user.php`，匹配并同步 5 个固定核心源的最新地址到 `sources.txt`。 |
+| `check_sources.py` | **核心检测与构建脚本**。负责类型识别、聚合 JSON 拆解、真实视频分片测速、黑名单/成人过滤、去重优选，并将 5 个固定核心源置顶写入 `tv.json`。 |
+| `.github/workflows/update.yml` | **自动化工作流**。定时（UTC `18:00` 与 `06:00`，对应北京时间 `02:00` 与 `14:00`）或手动触发执行脚本、回写配置并部署 GitHub Pages。 |
+| `tv.json` | 最终输出给 TVBox / 影视仓读取的总配置文件。 |
+| `live.m3u` | 优选后的直播频道列表（按央视、卫视、影视等自然顺序排列）。 |
+
+---
+
+## 四、已置顶固定的 5 个核心源
+
+以下 5 个源已在 `check_sources.py` 中设为强制置顶写入 `tv.json` 的 `sites` 顶部（跳过无 JAR 与拆解过滤限制），并由 `sync_clbug.py` 每天巡检比对更新：
+
+1. **影视仓**：`http://影视仓.com/`（输出时自动编码为 Punycode `http://xn--5mqx81b535a.com/`）
+2. **王小二**：`https://9280.kstore.vip/newwex.json`
+3. **二月红**：`https://700sjro44343.vicp.fun/eggp/0211/tv.json`
+4. **饭太硬**：`https://qist.wyfc.qzz.io/fty.json`
+5. **饭太硬备用**：`http://fty.888484.xyz/tv`
+
+---
+
+## 五、自动更新流程
+
+1. **定时/手动触发**：每天北京时间 **02:00**、**14:00** 自动运行（也可在 GitHub 仓库 **Actions** 页面手动点 **Run workflow**）。
+2. **巡检同步**：先执行 `sync_clbug.py`，检测 5 个固定源在 `tvbox.clbug.com/user.php` 上是否有新链接，有变化则自动更新 `sources.txt` 与快照。
+3. **测速与构建**：再执行 `check_sources.py`，拉取 `sources.txt` 中的启用项，拆解直播与无 JAR 采集站，完成真实分片测速、过滤与去重。
+4. **回写与发布**：若 `sources.txt`、`live.m3u` 或 `tv.json` 有改动，自动 `commit` 并 `push` 回 `main` 分支，同时发布最新 `dist/` 到 GitHub Pages。
+5. **电视端同步**：电视/手机重新开机或彻底划掉软件重开，即可自动拉取最新配置。
+
+---
+
+## 六、日常维护指南
+
+### 1. 添加或停用源
+直接用手机或电脑打开仓库里的 `sources.txt` 编辑并提交：
+- **新增源**：在末尾加一行 `我的新源|https://example.com/list.m3u`（想置顶就在名称前加 `[置顶]`）。
+- **停用源**：在对应行首加上 `# ` 即可，无需删除。
+
+### 2. 首次部署检查项
+- **工作流读写权限**：进入仓库 **Settings → Actions → General → Workflow permissions**，勾选 **Read and write permissions** 并保存，确保自动回写不报 403。
+- **GitHub Pages 来源**：进入仓库 **Settings → Pages → Build and deployment → Source**，确认选择的是 **GitHub Actions**。
+
+### 3. 常见问题
+- **电视端看不到刚更新的内容？**  
+  先确认 Actions 最新一次运行为绿勾，再将电视/手机软件彻底退出重开（若缓存较顽固，可在软件设置里重新点击一次配置地址确认）。
+- **为什么某些源在报告里显示“国内备选”？**  
+  GitHub Actions 服务器位于海外，部分国内站点会拦截海外机房 IP（返回 403/断开）。只要接口 JSON 正常且通过成人/黑名单审查，脚本会将其标记为 `（备）` 保留进 `tv.json` 供国内宽带实播。
+- **为什么 `影视仓` / `饭太硬备用` 在表一显示“网页 / 非源格式已跳过”？**  
+  拆解表统计的是“自动拆解为纯采集站”的结果；这两条已通过 `PINNED_DIRECT_ENTRIES` 强制置顶写入 `tv.json` 顶部，可直接打开线上 `tv.json` 确认。
+
+---
+
+## 七、免责声明
+
+本项目仅用于个人家庭网络环境下的配置托管与自动化学习研究，不存储、不制作、不分发任何音视频内容。所有接口均来自公开网络，请在遵守当地法律法规的前提下合理使用。

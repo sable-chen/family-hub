@@ -26,7 +26,7 @@ PINNED_DIRECT_ENTRIES = [
     {"key": "pinned_fty_bak", "name": "饭太硬备用", "url": "http://fty.888484.xyz/tv"},
 ]
 
-PAGES_BASE_URL = "https://sable-chen.github.io/family-hub"
+PAGES_BASE_URL = "https://Cancer-C.github.io/family-hub"
 LIVE_PAGES_URL = f"{PAGES_BASE_URL}/live.m3u"
 TV_JSON_PAGES_URL = f"{PAGES_BASE_URL}/tv.json"
 
